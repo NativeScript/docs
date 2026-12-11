@@ -245,6 +245,15 @@ export default [
     ]
   },
   {
+    text: 'Developing with Apple TV',
+    items: [
+      {
+        text: 'Developing with tvOS',
+        link: '/guide/tvos',
+      },
+    ]
+  },
+  {
     text: 'Agentic Coding',
     items: [
       {
