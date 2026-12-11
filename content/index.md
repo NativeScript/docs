@@ -32,6 +32,7 @@ This is all facilitated by the supported platform runtimes:
 - [@nativescript/android](/guide/extending-classes-and-implementing-interfaces-android)
 - [@nativescript/ios](/guide/extending-classes-and-conforming-to-protocols-ios)
 - [@nativescript/visionos](/guide/visionos)
+- [@nativescript/tvos](/guide/tvos)
 
 To aid in cross-platform development, common use cases are implemented in [@nativescript/core](/core) utilizing the underlying native APIs provided by each runtime.
 
