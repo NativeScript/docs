@@ -226,7 +226,15 @@ Plugins do not need a separate tvOS folder. The CLI uses a plugin's `platforms/i
 
 Apple TV has no touch screen. Users move focus with the Siri Remote or a game controller, and the system focus engine highlights the focused view. Standard controls such as `Button`, `TextField` and `ListView` cells are focusable by default.
 
-Some UIKit features do not exist on tvOS. `WebView` is one of them: WebKit is not available on Apple TV, so creating a `WebView` throws an error.
+Some UIKit controls do not exist on tvOS, so these NativeScript components are not available on Apple TV:
+
+- `DatePicker` and `TimePicker` (`UIDatePicker`)
+- `Switch` (`UISwitch`)
+- `Slider` (`UISlider`)
+- `ListPicker` (`UIPickerView`)
+- `WebView` (WebKit is not available on tvOS; creating one throws an error)
+
+Use focusable alternatives, such as a `ListView` of choices or `Button`s that change a value, in tvOS-specific views.
 
 Apple's [Designing for tvOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos) guidelines cover layout at 10-foot viewing distances, focus and the remote.
 
