@@ -7,7 +7,7 @@ contributors:
 
 ## What is NativeScript?
 
-NativeScript provides platform APIs directly to the JavaScript runtime (_with strong types_) for a rich TypeScript development experience. 
+NativeScript provides platform APIs directly to the JavaScript runtime for a rich TypeScript development experience. 
 
 Some popular use cases:
 
