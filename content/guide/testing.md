@@ -291,6 +291,8 @@ To execute your test suite in CI make sure to add `--justlaunch`. This parameter
 ns test ios --emulator --justlaunch
 ```
 
+NativeScript CLI 9.2 and later also turn watch mode off automatically when the `CI` or `JENKINS_HOME` environment variable is set, so `ns test` exits once the tests finish.
+
 To execute your test suite in the tvOS Simulator, use the Vitest runner. Karma does not support tvOS, see [Unit testing on tvOS](/guide/tvos#unit-testing).
 
 ```bash
@@ -312,15 +314,17 @@ Each execution of `ns test` consists of the following steps, performed automatic
 
 The NativeScript can continuously monitor your code for changes and when such changes occur, it can deploy those changes to your testing devices and re-run your tests.
 
-To enable this behavior, run your `ns test` command with the `--watch` flag. For example:
+With the Karma runner, watch mode is on by default: the NativeScript CLI remains active and re-runs tests on code change. To unlock the console, press `Ctrl+C` to stop the process. Vitest projects always run once and exit; `--watch` is not supported for them yet.
+
+To run Karma tests once and exit instead, pass `--no-watch`:
 
 ```bash
-ns test android --watch
-ns test ios --watch
-ns test ios --emulator --watch
+ns test android --no-watch
+ns test ios --no-watch
+ns test ios --emulator --no-watch
 ```
 
-The NativeScript CLI remains active and re-runs tests on code change. To unlock the console, press `Ctrl+C` to stop the process.
+With NativeScript CLI 9.2 and later, watch mode is off by default in CI environments (when the `CI` or `JENKINS_HOME` environment variable is set). Pass `--watch` to turn it back on for Karma.
 
 #### Configure the Karma Server
 
