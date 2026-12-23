@@ -18,7 +18,7 @@ ns typings ios
 ns typings android
 ```
 
-Without other arguments, the command builds the project, and the runtime writes typings for everything the app compiles against: the platform SDK and every native dependency.
+Without other arguments, the command builds the project, and the runtime writes typings for everything the app compiles against: the platform SDK and every native dependency. Android runtimes before 9.2 write only the platform's typings this way, in the global form.
 
 ## Generate types for Android libraries
 
