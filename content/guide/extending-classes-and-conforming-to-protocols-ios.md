@@ -257,8 +257,8 @@ const MyAppDelegate = NativeClass({
 
 :::
 
-::: warning Application.ios.delegate
-When you assign a delegate class to `Application.ios.delegate`, `@nativescript/core` 9.2 looks for `UIApplicationDelegate` only in a static `ObjCProtocols`, and warns when it isn't there, even if `ios.protocols` lists it. For that class, keep `static ObjCProtocols = [UIApplicationDelegate]` for now, as shown in [Application](/core/application).
+::: info Application.ios.delegate
+`@nativescript/core` 9.2.0 and 9.2.1 warn that a delegate class declared this way does not list `UIApplicationDelegate` when you assign it to `Application.ios.delegate`. The class does conform, so you can ignore that warning. Later versions no longer log it.
 :::
 
 Let's look how to declare a delegate in TypeScript by setting one for the [Tesseract-OCR-iOS](https://github.com/gali8/Tesseract-OCR-iOS/wiki/Using-Tesseract-OCR-iOS/6510b29bbf18655f29a26f484b00a24cc66ed88b) API:
