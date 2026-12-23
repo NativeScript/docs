@@ -301,18 +301,22 @@ https://github.com/NativeScript/example-sentry
 Within `nativescript.config.ts`, be mindful of the following.
 
 ```ts
-export default {
-  discardUncaughtJsExceptions: true,
-  android: {
+import { defineConfig } from 'nativescript'
+
+export default defineConfig({
+  runtimeOptions: {
     v8Flags: '--expose_gc',
-    markingMode: 'none',
     codeCache: true,
+  },
+  android: {
     suppressCallJSMethodExceptions: true,
   },
-}
+})
 ```
 
-The options to `discardUncaughtJsExceptions` and `suppressCallJSMethodExceptions` will suppress JavaScript exceptions like those using `throw` which can prevent them from showing up in Sentry so just keep that in mind.
+The `android.suppressCallJSMethodExceptions` option will suppress JavaScript exceptions like those using `throw` which can prevent them from showing up in Sentry so just keep that in mind.
+
+Since runtime 9.1, uncaught JavaScript errors don't crash the app by default: the runtime reports them through `Application.uncaughtErrorEvent`, which the `uncaughtError` listener above sends to Sentry, and keeps the app running. `runtimeOptions.uncaughtErrorPolicy: 'throw'` rethrows them natively after reporting. The `discardUncaughtJsExceptions` option is deprecated, so remove it from your config. See [Error handling](/guide/error-handling#uncaught-errors).
 
 ## Flavor Notes
 

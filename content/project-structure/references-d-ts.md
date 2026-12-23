@@ -19,6 +19,8 @@ The `references.d.ts` file contains the TypeScript declarations for the platform
 /// <reference types="@nativescript/types-ios" />
 ```
 
+Starting with `@nativescript/types` **9.2.1**, the platform typings also declare the SDKs as [`ns:native` modules](/guide/native-modules#ns-native), such as `ns:native/ios/UIKit` and `ns:native/android/android.widget`, and keep the global names working on top of them. The same references give you both.
+
 ## Android API levels
 
 Starting with `@nativescript/types-android` **9.1.0**, the package ships one merged set of platform typings covering API levels 21 to 37. Every member added after API 21 carries a `@since` tag (for example `/** @since 31 */`), and deprecated members say in which level, so your editor shows what each API needs. The merged set does not stop you from calling a newer API, so guard those calls at runtime with `android.os.Build.VERSION.SDK_INT`.
@@ -33,10 +35,10 @@ To type-check against exactly one API level instead:
 - **Any other level:** generate typings from that level's `android.jar` with the CLI (see [Generating TypeScript types](/guide/native-code/generate-typings)):
 
   ```bash
-  ns typings android --jar "$ANDROID_HOME/platforms/android-34/android.jar"
+  ns typings android --jar "$ANDROID_HOME/platforms/android-34/android.jar" --format global
   ```
 
-  This writes `typings/android/android.d.ts` and `typings/android/android-declarations.d.ts`. Reference them in place of `@nativescript/types-android`, together with the package's AndroidX typings:
+  `--format global` asks the 9.2 and later runtimes for the global form, which earlier runtimes always write. This writes `typings/android/android.d.ts` and `typings/android/android-declarations.d.ts`. Reference them in place of `@nativescript/types-android`, together with the package's AndroidX typings:
 
   ```ts
   /// <reference path="./typings/android/android-declarations.d.ts" />

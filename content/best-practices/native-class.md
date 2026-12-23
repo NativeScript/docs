@@ -1,62 +1,109 @@
 ---
-title: Best Practices with usages of the @NativeClass() decorator
+title: Best Practices with NativeClass
 contributors:
   - NathanWalker
   - rigor789
+  - edusperoni
 ---
 
-The `@NativeClass()` decorator was introduced in NativeScript 7 and offers a simple way to decorate any class intended to extend/customize platform native classes in the JavaScript ESM world.
+`NativeClass` decorates every class that extends a native class. Since NativeScript 9.2, it comes from the `ns:interop` module, and a decorated class is a real ES class. See [Extending native classes](/guide/subclassing/) for how these classes work.
 
-There's a couple things to note about it's usage.
-
-## When used only within a single file
-
-When using the custom native class within the same file you can define it as follows:
+## Import `NativeClass` from `ns:interop`
 
 ```ts
+import { NativeClass } from 'ns:interop'
+
 @NativeClass()
 class CustomClass extends NSObject {}
 
-const customClassInstance = CustomClass.new()
+const customClassInstance = new CustomClass()
 ```
 
-This allows the code to be compiled naturally and will work as expected.
+Importing `NativeClass` is what tells the bundler to leave the file's native classes alone. A file that uses the global `@NativeClass` without the import gets the legacy ES5 rewrite, which also drops the decorator's options, so `name`, `eager`, `ios` and `android` are ignored there. The global form is deprecated.
 
-## When needing to define iOS and Android custom native classes in a single file
+## Decorate every level
 
-You can use setup methods in this case to mitigate any cross compilation issue, for example:
+Put the decorator on every native subclass, including each level of a hierarchy. Tooling finds native subclasses by it: on Android, the static binding generator can't prebuild an undecorated class, so the runtime has to generate it on the device.
 
 ```ts
-let customClass
-function setupCustomClass() {
-  if (__ANDROID__) {
-    @NativeClass()
-    class CustomClass extends android.view.View {}
-    customClass = CustomClass
-  } else {
-    @NativeClass()
-    class CustomClass extends NSObject {}
-    customClass = CustomClass
+import { NativeClass } from 'ns:interop'
+
+@NativeClass()
+class BaseView extends UIView {}
+
+@NativeClass()
+class FancyView extends BaseView {}
+```
+
+## Use the constructor, not factories
+
+The constructor runs for every instance, including the ones native code creates, so you don't need static `initWithOwner` factories or `init` overrides anymore. Take a single options object, and check `initializer.native` to tell the two cases apart:
+
+```ts
+import { NativeClass, initializer, type Args } from 'ns:interop'
+
+@NativeClass({ ios: { protocols: [UITableViewDelegate] } })
+class TableDelegate extends NSObject {
+  owner?: WeakRef<MyTable>
+
+  constructor(options: Args<{ owner: WeakRef<MyTable> }>) {
+    super(options)
+    if (!options[initializer.native]) {
+      this.owner = options.owner
+    }
   }
 }
 
-setupCustomClass()
-const customClassInstance = new customClass() // can handle different platform args with ternary if needed
+const delegate = new TableDelegate({ owner: new WeakRef(this) })
 ```
 
-The `__ANDROID__` macro will get removed when building the app for iOS so your compiled code is clean and isolated while allowing you to handle in a single file.
+## Keep owners in a `WeakRef`
 
-## When exported from a file and used elsewhere
+A delegate, data source or listener that keeps its owner strongly, while the owner keeps the delegate, is a cycle across the JS and native heaps. In [canary mode](/guide/object-lifetime#canary-mode) such a cycle leaks. Keep the back reference in a `WeakRef`, as above, and see [Finding leaks](/guide/object-lifetime#finding-leaks).
 
-Since the `@NativeClass()` decorator modifies the JS syntax to work with the NativeScript runtimes you want to ensure the symbol is exported properly when using that outside of the file it's defined. Here's how you can do that:
+## Only use `eager` when native code looks the class up by name
+
+Classes register on first use, so the ones you never use cost nothing at startup. Set `eager: true`, together with a `name`, only for classes native code finds by name before your JavaScript touches them: a view controller in a storyboard, an activity in `AndroidManifest.xml`, a view in an Android XML layout.
+
+## iOS and Android classes in one file
+
+A class that extends `android.view.View` can't be defined on iOS, where `android` doesn't exist, and the other way around. To define both in one file, guard each with the platform flags. The bundler removes the branch for the other platform:
+
+```ts
+import { NativeClass } from 'ns:interop'
+
+function createCustomClass() {
+  if (__ANDROID__) {
+    @NativeClass()
+    class CustomClass extends android.view.View {}
+    return CustomClass
+  } else {
+    @NativeClass()
+    class CustomClass extends NSObject {}
+    return CustomClass
+  }
+}
+
+const CustomClass = createCustomClass()
+```
+
+Platform-specific files (`custom-class.android.ts` and `custom-class.ios.ts`) are often cleaner. See [Platform file split or not?](/best-practices/platform-file-split-or-not).
+
+## Exporting a class
+
+Since the bundler doesn't rewrite these classes, you can export them like any other class:
 
 ```ts
 // custom-class.ts
-@NativeClass()
-class CustomClass extends NSObject {}
+import { NativeClass } from 'ns:interop'
 
-export { CustomClass }
+@NativeClass()
+export class CustomClass extends NSObject {}
 
 // usage.ts
 import { CustomClass } from './custom-class'
 ```
+
+::: tip Legacy global decorator
+With the global `@NativeClass`, declare the class first and export it in a separate statement (`export { CustomClass }`), as the ES5 rewrite expects.
+:::

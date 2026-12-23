@@ -137,16 +137,16 @@ Use `hidden` or `visibility` for performance-critical scenarios like scrolling.
 
 **Bad:**
 ```typescript
-controller.delegate = MyDelegateImpl.initWithOwner(this)
+controller.delegate = new MyDelegateImpl({ owner: new WeakRef(this) })
 ```
 
 **Good:**
 ```typescript
-this.delegateRef = MyDelegateImpl.initWithOwner(this)
+this.delegateRef = new MyDelegateImpl({ owner: new WeakRef(this) })
 controller.delegate = this.delegateRef
 ```
 
-Not retaining delegate references causes garbage collection issues.
+Delegate properties are usually weak on iOS, so a delegate nothing else retains is released. Keep the owner in the delegate as a `WeakRef`: a strong back reference is a JS ↔ native cycle, which leaks in canary mode.
 
 ### 5. Timers and Intervals - Always Clean Up
 
@@ -162,57 +162,150 @@ Rogue timers cause memory leaks and unexpected behavior.
 
 ## Extending Native Classes
 
-### Android (using @NativeClass decorator)
+Since NativeScript 9.2, a class that extends a native class is a real ES class. Import `NativeClass` from `ns:interop` (not the global `@NativeClass`, which is deprecated: the bundler rewrites it to ES5 and drops its options). Docs: https://docs.nativescript.org/guide/subclassing/
+
+### Rules
+
+- Import `NativeClass` from `'ns:interop'` in every file that declares a native subclass, and decorate every level of a hierarchy.
+- The constructor runs for every instance, including ones native code creates. It takes a single options object: `constructor(options: Args<{ owner: Owner }>)`, then `super(options)`. `options[initializer.native]` is set when native code created the instance (your own options are absent then).
+- Don't write static `initWithOwner` factories, `init`/`init*` overrides or `return global.__native(this)`. Use the constructor.
+- Call base methods with `super.method()`.
+- Options replace the old statics and decorators: `name` (was `@JavaProxy` on Android), `android: { interfaces }` (was `@Interfaces` / `static interfaces`), `ios: { protocols, exposedMethods }` (was `static ObjCProtocols` / `static ObjCExposedMethods`).
+- Classes register lazily on first use. Set `name` and `eager: true` for classes native code looks up by name (storyboards, `NSClassFromString`, Android manifest activities/services, views inflated from XML), and import their module from the app entry so it runs at startup.
+- No `#private` fields in native subclasses when canary mode is on.
+
+### Android
 
 ```typescript
+import { NativeClass, initializer, type Args } from 'ns:interop'
+
 @NativeClass()
 class MyButton extends android.widget.Button {
   setEnabled(enabled: boolean): void {
-    this.super.setEnabled(enabled)
+    super.setEnabled(enabled)
+  }
+}
+
+const button = new MyButton(context)
+
+@NativeClass({ android: { interfaces: [android.view.View.OnClickListener] } })
+class ClickHandler extends java.lang.Object {
+  owner?: WeakRef<MyView>
+
+  constructor(options: Args<{ owner: WeakRef<MyView> }>) {
+    super(options)
+    if (!options[initializer.native]) this.owner = options.owner
+  }
+
+  onClick(view: android.view.View) {
+    this.owner?.deref()?.onTap()
+  }
+}
+
+@NativeClass({ name: 'org.example.MainActivity', eager: true })
+class MainActivity extends androidx.appcompat.app.AppCompatActivity {
+  onCreate(savedInstanceState: android.os.Bundle) {
+    super.onCreate(savedInstanceState)
   }
 }
 ```
 
-Do not add `return global.__native(this)` to constructors. It is a legacy pattern that is not needed with TypeScript 2.0 and newer; a constructor only needs `super(...)`, and can be omitted if it does nothing else.
-
-### iOS (using @NativeClass decorator)
+### iOS
 
 ```typescript
-@NativeClass()
-class MyViewController extends UIViewController {
-  static ObjCProtocols = [UITableViewDelegate]
-  
-  viewDidLoad(): void {
-    super.viewDidLoad()
-    // Setup code
+import { NativeClass, initializer, types, type Args } from 'ns:interop'
+
+@NativeClass({
+  ios: {
+    protocols: [UITableViewDelegate],
+    exposedMethods: {
+      dismissKeyboard: { returns: types.void, params: [UITapGestureRecognizer] },
+    },
+  },
+})
+export class MyDelegateImpl extends NSObject implements UITableViewDelegate {
+  owner?: WeakRef<MyView>
+
+  constructor(options: Args<{ owner: WeakRef<MyView> }>) {
+    super(options)
+    if (!options[initializer.native]) this.owner = options.owner
+  }
+
+  dismissKeyboard(recognizer: UITapGestureRecognizer) {
+    recognizer.view?.endEditing(true)
   }
 }
 
-// Export properly when used elsewhere
-export { MyViewController }
+@NativeClass({ name: 'ProfileViewController', eager: true })
+class ProfileViewController extends UIViewController {
+  viewDidLoad(): void {
+    super.viewDidLoad()
+  }
+}
 ```
+
+Pick the initializer with `[initializer.args]`: `new MyView({ [initializer.args]: { frame } })` runs `initWithFrame:`.
 
 ### Cross-Platform Native Classes in Single File
 
 ```typescript
-let customClass
-function setupCustomClass() {
+import { NativeClass } from 'ns:interop'
+
+function createCustomClass() {
   if (__ANDROID__) {
     @NativeClass()
     class CustomClass extends android.view.View {
       // Android implementation
     }
-    customClass = CustomClass
+    return CustomClass
   } else {
     @NativeClass()
     class CustomClass extends NSObject {
       // iOS implementation
     }
-    customClass = CustomClass
+    return CustomClass
   }
 }
-setupCustomClass()
+const CustomClass = createCustomClass()
 ```
+
+## Native APIs as Modules
+
+Native globals (`UIView`, `android.widget.Button`, `interop`) still work, but new code should import from the `ns:` modules. They return the same objects as the globals. Docs: https://docs.nativescript.org/guide/native-modules
+
+```typescript
+import { UIButton, UIButtonType } from 'ns:native/ios/UIKit'
+import { Button } from 'ns:native/android/android.widget'
+import { tryResolve } from 'ns:native'
+import { Reference, alloc, sizeof, types } from 'ns:interop' // memory helpers are iOS-only
+import { adopt, bufferFromData } from 'ns:interop/ios'
+import { long, newJavaArray } from 'ns:interop/android' // replace the long() and Array.create globals
+import { getConfig, setConfig } from 'ns:runtime'
+
+const GlassEffect = tryResolve('ns:native/ios/UIKit/UIGlassEffect') // undefined when the OS lacks it
+```
+
+A namespace of another platform is empty, so `ns:native/ios/UIKit` reads `undefined` on Android. Named imports are lowered by the bundler; don't use `export * from 'ns:native/...'`.
+
+## Object Lifetime (Canary Mode)
+
+By default (`resurrecting`), the runtime resurrects JS wrappers and breaks JS ↔ native cycles from the native side, which avoids leaks but can release objects you still use. Canary mode (experimental, recommended in development) never releases what JS can reach, but real cycles leak. Docs: https://docs.nativescript.org/guide/object-lifetime
+
+```typescript
+// nativescript.config.ts
+import { defineConfig } from 'nativescript'
+
+export default defineConfig({
+  id: 'org.nativescript.myapp',
+  runtimeOptions: {
+    wrapperLifetime: { mode: 'canary' },
+  },
+})
+```
+
+- Break back references (closures over `this`, bound methods) with `WeakRef`.
+- Keep data for plain native objects in a `WeakMap` keyed by the object, not as properties on the wrapper (or use `scope: 'all'`).
+- Find leaks with `getWrapperClassCounts()` (compare before/after repeating a journey) and `findLeakCycles()` from `ns:runtime`, or the Native Leaks panel in `npx @nativescript/devtools`.
 
 ## Data Binding with Observable
 
@@ -438,21 +531,22 @@ const App = () => {
 ## Configuration (nativescript.config.ts)
 
 ```typescript
-import { NativeScriptConfig } from '@nativescript/core'
+import { defineConfig } from 'nativescript'
 
-export default {
+export default defineConfig({
   id: 'org.nativescript.myapp',
   appPath: 'src',
   appResourcesPath: 'App_Resources',
-  android: {
-    v8Flags: '--expose_gc',
-    markingMode: 'none',
+  runtimeOptions: {
+    // Options the runtimes read, such as wrapperLifetime, v8Flags or codeCache
   },
   ios: {
     // iOS-specific config
   },
-} as NativeScriptConfig
+})
 ```
+
+`defineConfig` needs the 9.2 CLI. Pass it a function to vary the config: `defineConfig(({ platform, release, test, env }) => ({ ... }))`. Runtime options used to live under `android` (`v8Flags`, `codeCache`, …); they belong under `runtimeOptions` now. `android.markingMode` and `discardUncaughtJsExceptions` are deprecated.
 
 ## Security Configuration
 
@@ -472,16 +566,17 @@ NativeScript supports dynamic `import()` from remote URLs. This is useful during
 If you need remote ES modules in production, explicitly opt-in:
 
 ```typescript
-import { NativeScriptConfig } from '@nativescript/core'
+import { defineConfig } from 'nativescript'
 
-export default {
+export default defineConfig({
   id: 'org.nativescript.myapp',
   appPath: 'src',
-  
-  security: {
-    allowRemoteModules: true
-  }
-} as NativeScriptConfig
+  runtimeOptions: {
+    security: {
+      allowRemoteModules: true,
+    },
+  },
+})
 ```
 
 ### Using an Allowlist (Recommended)
@@ -489,16 +584,18 @@ export default {
 Restrict to specific trusted origins:
 
 ```typescript
-export default {
+export default defineConfig({
   // ...
-  security: {
-    allowRemoteModules: true,
-    remoteModuleAllowlist: [
-      'https://cdn.yourcompany.com/modules/',
-      'https://esm.sh/@yourorg/'
-    ]
-  }
-} as NativeScriptConfig
+  runtimeOptions: {
+    security: {
+      allowRemoteModules: true,
+      remoteModuleAllowlist: [
+        'https://cdn.yourcompany.com/modules/',
+        'https://esm.sh/@yourorg/',
+      ],
+    },
+  },
+})
 ```
 
 The allowlist uses **prefix matching** — a URL is allowed if it starts with any entry.
@@ -981,25 +1078,24 @@ Extend existing elements to customize behavior:
 ```typescript
 // index.ios.ts - Custom ListPicker with larger font
 import { ListPicker } from '@nativescript/core'
+import { NativeClass, initializer, type Args } from 'ns:interop'
 
 export class CustomListPicker extends ListPicker {
   private _delegate: ListPickerDelegateImpl
 
   initNativeView() {
-    this._delegate = ListPickerDelegateImpl.initWithOwner(new WeakRef(this))
+    this._delegate = new ListPickerDelegateImpl({ owner: new WeakRef(this) })
     this.nativeViewProtected.delegate = this._delegate
   }
 }
 
-@NativeClass()
+@NativeClass({ ios: { protocols: [UIPickerViewDelegate] } })
 class ListPickerDelegateImpl extends NSObject implements UIPickerViewDelegate {
-  static ObjCProtocols = [UIPickerViewDelegate]
-  private _owner: WeakRef<ListPicker>
+  private _owner?: WeakRef<ListPicker>
 
-  static initWithOwner(owner: WeakRef<ListPicker>): ListPickerDelegateImpl {
-    const delegate = ListPickerDelegateImpl.new() as ListPickerDelegateImpl
-    delegate._owner = owner
-    return delegate
+  constructor(options: Args<{ owner: WeakRef<ListPicker> }>) {
+    super(options)
+    if (!options[initializer.native]) this._owner = options.owner
   }
 
   pickerViewViewForRowForComponentReusingView(pickerView: UIPickerView, row: number): UIView {

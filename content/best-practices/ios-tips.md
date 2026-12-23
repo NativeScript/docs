@@ -21,7 +21,9 @@ applePayController =
     paymentRequest,
   )
 applePayController.delegate =
-  PKPaymentAuthorizationViewControllerDelegateImpl.initWithOwner(this)
+  new PKPaymentAuthorizationViewControllerDelegateImpl({
+    owner: new WeakRef(this),
+  })
 ```
 
 - **GOOD**
@@ -35,6 +37,10 @@ applePayController =
     paymentRequest,
   )
 applePayControllerDelegate =
-  PKPaymentAuthorizationViewControllerDelegateImpl.initWithOwner(this)
+  new PKPaymentAuthorizationViewControllerDelegateImpl({
+    owner: new WeakRef(this),
+  })
 applePayController.delegate = applePayControllerDelegate
 ```
+
+`delegate` properties are usually weak: Objective-C doesn't retain the delegate, so only your reference keeps it alive. For how to write a delegate class that takes its owner as a constructor option, see [Conforming to Objective-C/Swift protocols](/guide/extending-classes-and-conforming-to-protocols-ios#conforming-to-objective-c-swift-protocols).

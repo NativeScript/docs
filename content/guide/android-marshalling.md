@@ -196,11 +196,24 @@ In a scenario where no myMethod(double) implementation exists, the Runtime will 
 
 #### Explicit conversion
 
-To explicitly convert from a JavaScript `Number` to Java/Kotlin numeric data types, and call a specific method overload, NativeScript provides the following functions in the global scope:
+To explicitly convert from a JavaScript `Number` to Java/Kotlin numeric data types, and call a specific method overload, import the casts from [`ns:interop/android`](/guide/native-modules#ns-interop-android). Each takes exactly one argument:
 
 - `byte(number)` → (`Java primitive byte` | `Kotlin Byte` ) <br>
   \- The number value will be truncated and only its first byte of the whole part will be used.
 - `short(number)` → Java primitive short
+- `char(value)` → Java primitive char
+- `long(number)` → Java primitive long
+- `float(number)` → Java primitive float
+- `double(number)` → Java primitive double
+
+```js
+import { short, long } from 'ns:interop/android'
+
+myObject.myMethod(short(10)) // myMethod(short) will be called.
+myObject.myMethod(long('123456789012')) // myMethod(long) gets the full 64-bit value.
+```
+
+The global functions `byte(...)`, `short(...)`, `char(...)`, `long(...)`, `float(...)` and `double(...)` still work: they are the same functions as the module's exports.
 
 ### Converting Java numeric types to JavaScript Number
 
@@ -466,47 +479,55 @@ A Java/Kotlin Array is intentionally not converted to a JavaScript [Array](http:
 
 ##### Array of Objects
 
-In scenarios where the creation of Java/Kotlin arrays from JavaScript is mandatory. In the given scenario, we have extended the built-in JavaScript Array object by adding a custom method named create. By doing so, we have augmented the default functionality of the Array object with our own implementation to cater to specific requirements in built-in JavaScript [`Array` object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array). Here are some examples how to use `Array.create` method:
+To create a Java/Kotlin array from JavaScript, use `newJavaArray` from [`ns:interop/android`](/guide/native-modules#ns-interop-android). Here are some examples:
 
 ```js
+import { newJavaArray } from 'ns:interop/android'
+
 // the following statement is equivalent to byte[] byteArr = new byte[10];
-var byteArr = Array.create('byte', 10)
+const byteArr = newJavaArray('byte', 10)
 
 // the following statement is equivalent to String[] stringArr = new String[10];
-var stringArr = Array.create(java.lang.String, 10)
+const stringArr = newJavaArray(java.lang.String, 10)
 ```
 
-Here is the full specification for `Array.create` method
+The global `Array.create` still works: it is the same function as `newJavaArray`.
+
+Here is the full specification for `newJavaArray`:
 
 ```js
-Array.create(elementClassName, length)
+newJavaArray(elementClassName, length)
 ```
 
 ```js
-Array.create(javaClassCtorFunction, length)
+newJavaArray(javaClassCtorFunction, length)
 ```
 
 The first signature accepts a `string` type for an `elementClassName`. This option becomes beneficial when the creation of a Java array of primitive types (e.g. `char`, `boolean`, `byte`, `short`, `int`, `long`, `float` and `double`) is required. This also applicable when the creation of Java jagged arrays is needed. For this scenario `elementClassName` must be the standard JNI class notation. Here are some examples:
 
 ```js
+import { newJavaArray } from 'ns:interop/android'
+
 // equivalent to int[][] jaggedIntArray2 = new int[10][];
-var jaggedIntArray2 = Array.create('[I', 10)
+const jaggedIntArray2 = newJavaArray('[I', 10)
 
 // equivalent to boolean[][][] jaggedBooleanArray3 = new boolean[10][][];
-var jaggedBooleanArray3 = Array.create('[[Z', 10)
+const jaggedBooleanArray3 = newJavaArray('[[Z', 10)
 
 // equivalent to Object[][][][] jaggedObjectArray4 = new Object[10][][][];
-var jaggedObjectArray4 = Array.create('[[[Ljava.lang.Object;', 10)
+const jaggedObjectArray4 = newJavaArray('[[[Ljava.lang.Object;', 10)
 ```
 
 The second signature requires you to provide the `javaClassCtorFunction`, which must be the JavaScript constructor function representing the desired Java type. Here are some examples:
 
 ```js
+import { newJavaArray } from 'ns:interop/android'
+
 // equivalent to String[] stringArr = new String[10];
-var stringArr = Array.create(java.lang.String, 10)
+const stringArr = newJavaArray(java.lang.String, 10)
 
 // equivalent to Object[] objectArr = new Object[10];
-var objectArr = Array.create(java.lang.Object, 10)
+const objectArr = newJavaArray(java.lang.Object, 10)
 ```
 
 #### Array of Primitive Types
@@ -520,7 +541,9 @@ public static void myMethod(int[] someParam)
 Then yoy need to invoke it as follows:
 
 ```js
-let arr = Array.create('int', 3)
+import { newJavaArray } from 'ns:interop/android'
+
+const arr = newJavaArray('int', 3)
 arr[0] = 1
 arr[1] = 2
 arr[2] = 3
@@ -550,8 +573,10 @@ public static void myMethod(java.lang.Integer[][] someParam)
 The marshalled JavaScript code will look like this:
 
 ```js
-let arr = Array.create('[Ljava.lang.Integer;', 2)
-let elements = Array.create('java.lang.Integer', 3)
+import { newJavaArray } from 'ns:interop/android'
+
+const arr = newJavaArray('[Ljava.lang.Integer;', 2)
+const elements = newJavaArray('java.lang.Integer', 3)
 elements[0] = new java.lang.Integer(1)
 elements[1] = new java.lang.Integer(2)
 elements[2] = new java.lang.Integer(3)
@@ -559,6 +584,10 @@ arr[0] = elements
 
 SomeObject.myMethod(arr) // assuming the method is accepting a two-dimensional array of primitive types
 ```
+
+## Implementing multiple interfaces
+
+Consider the following interfaces:
 
 ```kotlin
 interface Printer {
@@ -607,33 +636,44 @@ class MyVersatileCopywriter: Printer, Copier, Writer{
 }
 ```
 
-The same result can be achieved in NativeScript by extending any valid object that inherits [Java Object](https://docs.oracle.com/javase/7/docs/api/java/lang/Object.html).
+The same result can be achieved in NativeScript by extending any valid object that inherits [Java Object](https://docs.oracle.com/javase/7/docs/api/java/lang/Object.html) and listing the interfaces in the `android.interfaces` option of `NativeClass`:
 
-- In JavaScript - Declare an `interfaces` array in the implementation
-- Using Typescript syntax - apply a `decorator` to the extended class (note `@Interfaces([...])`)
+::: code-group
 
-Using Javascript syntax - attach `interfaces` array to implementation object of the extend call
+```ts [TypeScript]
+import { NativeClass } from 'ns:interop'
 
-```js
-let MyVersatileCopyWriter = java.lang.Object.extend({
-    interfaces: [com.a.b.Printer, com.a.b.Copier, com.a.b.Writer], /* the interfaces that will be inherited by the resulting class */
-    print: function() { ... }, /* implementing the 'print' methods from Printer */
-    copy: function() { ... }, /* implementing the 'copy' method from Copier */
-    write: function() { ... }, /* implementing the 'write' method from Writer */
-    writeLine: function() { ... }, /* implementing the 'writeLine' method from Writer */
-    toString: function() { ... } /* override `java.lang.Object's` `toString */
-});
-```
-
-```ts
-@Interfaces([com.a.b.Printer, com.a.b.Copier, com.a.b.Writer]) /* the interfaces that will be inherited by the resulting MyVersatileCopyWriter class */
+@NativeClass({
+  android: { interfaces: [com.a.b.Printer, com.a.b.Copier, com.a.b.Writer] },
+})
 class MyVersatileCopyWriter extends java.lang.Object {
-    print() { ... }
-    copy() { ... }
-    write() { ... }
-    writeLine() { ... }
+  print() { ... } /* implementing the 'print' methods from Printer */
+  copy() { ... } /* implementing the 'copy' method from Copier */
+  write() { ... } /* implementing the 'write' method from Writer */
+  writeLine() { ... } /* implementing the 'writeLine' method from Writer */
+  toString() { ... } /* override `java.lang.Object's` `toString */
 }
 ```
+
+```js [JavaScript]
+import { NativeClass } from 'ns:interop'
+
+const MyVersatileCopyWriter = NativeClass({
+  android: { interfaces: [com.a.b.Printer, com.a.b.Copier, com.a.b.Writer] },
+})(
+  class extends java.lang.Object {
+    print() { ... } /* implementing the 'print' methods from Printer */
+    copy() { ... } /* implementing the 'copy' method from Copier */
+    write() { ... } /* implementing the 'write' method from Writer */
+    writeLine() { ... } /* implementing the 'writeLine' method from Writer */
+    toString() { ... } /* override `java.lang.Object's` `toString */
+  },
+)
+```
+
+:::
+
+The `@Interfaces([...])` decorator and a `static interfaces` array still work, with a deprecation warning. A legacy `.extend()` class lists them in an `interfaces` array in its implementation object. See [Android Subclassing and Implementing interfaces](/guide/extending-classes-and-implementing-interfaces-android#implementing-kotlin-and-java-interfaces).
 
 :::warning
 
@@ -703,6 +743,20 @@ var inner2 = new new Outer().Inner()
 var nested = new Outer.Nested()
 ```
 
+::: tip
+Java packages are also available as modules from [`ns:native`](/guide/native-modules#ns-native) (experimental). A package module exports the types the package declares directly. Reach a nested type from its outer type, or with `resolve()` as `Outer.Nested`:
+
+```ts
+import { resolve } from 'ns:native'
+import { View } from 'ns:native/android/android.view'
+
+const OnClickListener = View.OnClickListener
+// or
+const Listener = resolve('ns:native/android/android.view/View.OnClickListener')
+```
+
+:::
+
 ## Kotlin Types
 
 All Kotlin types are projected to JavaScript using the Package and Class proxies as described in <!-- TODO: add link [Accessing APIs](#accessing-apis)-->
@@ -724,6 +778,16 @@ class KotlinClassWithCompanion {
 ```js
 var companion = com.example.KotlinClassWithCompanion.Companion
 var data = companion.getDataFromCompanion()
+```
+
+Through [`ns:native`](/guide/native-modules#ns-native), a companion has the nested name it has in Kotlin source:
+
+```js
+import { resolve } from 'ns:native'
+
+const companion = resolve(
+  'ns:native/android/com.example/KotlinClassWithCompanion.Companion',
+)
 ```
 
 ## Kotlin Object

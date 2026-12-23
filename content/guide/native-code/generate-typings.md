@@ -4,42 +4,62 @@ contributors:
   - Ombuweb
   - NathanWalker
   - rigor789
+  - edusperoni
 ---
 
-## Generate types for iOS
+`ns typings` generates TypeScript typings for native APIs into `typings/<platform>` in your project.
+
+Typings for the platform SDKs ship in [`@nativescript/types`](/project-structure/references-d-ts). Use `ns typings` for the native code your app adds: plugins, CocoaPods, Swift packages, Gradle dependencies and your own native source.
+
+## Generate types for the project
 
 ```bash
 ns typings ios
+ns typings android
 ```
 
-This will generate the following folder structure `typings/ios/arm64`
+Without other arguments, the command builds the project, and the runtime writes typings for everything the app compiles against: the platform SDK and every native dependency.
 
-## Generate types for Android
+## Generate types for Android libraries
 
-For Android run:
+On Android you can instead limit the typings to some libraries: a `.jar`, an `.aar`, or a Gradle dependency (`group:artifact`), whose files are picked from the Gradle cache.
 
 ```bash
 ns typings android --jar <path to a jar>
 # or
 ns typings android --aar <path to an aar>
-```
-
-You can also generate typings for an Android package (Maven):
-
-```bash
-ns typings android <package-name>
-```
-
-For instance:
-
-```bash
+# or
 ns typings android "com.google.android.gms:play-services-tasks"
 ```
 
-### Custom code
+`--jar` and `--aar` take every path that follows them, so put Gradle dependencies before them.
 
-1. Reference the generated types in [references.d.ts](/project-structure/references-d-ts)
-2. You can now code against the platform native APIs (_strongly typed_). For various examples on how to interact with native APIs in JavaScript/TypeScript, visit the [Subclassing](/guide/subclassing/), [iOS Marshalling](/guide/ios-marshalling) and [Android Marshalling](/guide/android-marshalling) pages.
+## Output format
+
+With the NativeScript 9.2 runtimes, the typings declare [`ns:native` modules](/guide/native-modules#ns-native) by default, a file per library (on iOS, per module, in a folder per architecture). `ns!<library>.d.ts` declares the library's `ns:native` module, and `index.d.ts` references them all.
+
+`--format` picks the form:
+
+| format               | what it writes                                                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modules` (default)  | The `ns:native` modules only.                                                                                                                      |
+| `global`             | The global declarations only, as earlier runtimes wrote them: `objc!<Module>.d.ts` on iOS, `android!<library>.d.ts` and `android.d.ts` on Android. |
+| `moduleGlobalCompat` | The modules, plus global aliases over them, under the global form's file names.                                                                    |
+
+If your code still reads these APIs as globals (`MyPodClass`, `com.example.Thing`), use `moduleGlobalCompat`. A project that references the global form's files then gets the modules too, and can move to imports one file at a time:
+
+```bash
+ns typings ios --format moduleGlobalCompat
+```
+
+The `NS_TYPESCRIPT_DECLARATIONS_FORMAT` environment variable sets the default format. Runtimes before 9.2 ignore `--format` and write the global form.
+
+## Using the typings
+
+1. Reference the generated types in [references.d.ts](/project-structure/references-d-ts): `index.d.ts`, or only the files of the libraries your project uses.
+2. You can now code against the native APIs, _strongly typed_. For examples of how to work with native APIs in JavaScript and TypeScript, see [Native APIs as Modules](/guide/native-modules), [Extending native classes](/guide/subclassing/), [iOS Marshalling](/guide/ios-marshalling) and [Android Marshalling](/guide/android-marshalling).
+
+Pass `--copy-to <path>` to copy the generated typings somewhere else.
 
 ## Additional Resources
 

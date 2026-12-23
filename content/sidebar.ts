@@ -288,6 +288,10 @@ export default [
         ]
       },
       {
+        text: 'Native APIs as Modules',
+        link: '/guide/native-modules',
+      },
+      {
         text: 'Extending Native Classes',
         link: '/guide/subclassing/',
         items: [
@@ -300,6 +304,10 @@ export default [
             link: '/guide/extending-classes-and-conforming-to-protocols-ios',
           },
         ],
+      },
+      {
+        text: 'Object Lifetime and Leaks',
+        link: '/guide/object-lifetime',
       },
       {
         text: 'Create Custom Native Elements',
