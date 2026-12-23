@@ -114,8 +114,8 @@ Application.on('orientationChanged', (args: ApplicationEventData) => {
 - `resume`
 - `exit`
 - `lowMemory`
-- `uncaughtError`
-- `discardedError`
+- `uncaughtError` (prefer the [`error` event on `globalThis`](/guide/error-handling#listening-for-uncaught-errors))
+- `discardedError` (deprecated with `discardUncaughtJsExceptions`)
 - `orientationChanged`
 - `systemAppearanceChanged`
 - `fontScaleChanged`

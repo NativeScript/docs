@@ -382,9 +382,9 @@ Enable profiling. In most cases when profiling, you would use `timeline`. The to
 runtimeOptions.uncaughtErrorPolicy: 'report' | 'throw'
 ```
 
-What the runtime does with uncaught JS errors and unhandled promise rejections that no listener handled. Requires runtime 9.1+.
+What the runtime does with uncaught JS errors and unhandled promise rejections after the `error` and `unhandledrejection` events on `globalThis`, when no listener called `preventDefault()`. Requires runtime 9.1+.
 
-- `'report'` (default): log the error, fire `Application.uncaughtErrorEvent` and keep the app running.
+- `'report'` (default): fire `Application.uncaughtErrorEvent`, log the error and keep the app running.
 - `'throw'`: after reporting, rethrow the error natively. The app terminates only if nothing catches it.
 
 See [Error handling](/guide/error-handling).

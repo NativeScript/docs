@@ -781,32 +781,44 @@ try {
 }
 ```
 
-### Global Application Error Events
+### Global Error Events
 
-Handle uncaught errors and promise rejections:
+Since runtime 9.1, uncaught errors and unhandled promise rejections fire cancelable WHATWG events on `globalThis`, and the app keeps running by default. Use these, not `Application.uncaughtErrorEvent` / `Application.discardedErrorEvent` (core's wrappers around the deprecated `__onUncaughtError` / `__onDiscardedError` hooks, which run only when no listener called `preventDefault()`):
 
 ```typescript
-import { Application } from '@nativescript/core'
-
-// Uncaught JavaScript errors
-Application.on(Application.uncaughtErrorEvent, (args) => {
-  const error = args.error
-  console.error('Uncaught error:', error.message)
-  console.error('Stack:', error.stack)
-  
-  // Report to crash service
-  reportError(error)
-  
-  // Optionally prevent app crash (use with caution)
-  // args.cancel = true
+// Uncaught JavaScript errors (e is an ErrorEvent)
+globalThis.addEventListener('error', (e) => {
+  const error = e.error // the thrown value; not always an Error
+  console.error('Uncaught error:', error?.message, error?.stack)
+  // error.nativeException: original NSException (iOS) / java.lang.Throwable (Android)
+  // error.stackTrace: combined JS + native stack string
+  reportToCrashService(error)
+  // e.preventDefault() marks it handled: no Application.uncaughtErrorEvent,
+  // no log, no rethrow under uncaughtErrorPolicy: 'throw'. Use with care.
 })
 
-// Unhandled promise rejections
-Application.on(Application.discardedErrorEvent, (args) => {
-  console.error('Unhandled promise rejection:', args.error)
-  reportError(args.error)
+// Unhandled promise rejections (e is a PromiseRejectionEvent)
+globalThis.addEventListener('unhandledrejection', (e) => {
+  reportToCrashService(e.reason)
 })
+
+// A handler was attached later to an already reported rejection (not cancelable)
+globalThis.addEventListener('rejectionhandled', (e) => {})
+
+// Android only: a Java thread crashed; the app is about to exit
+if (__ANDROID__) {
+  globalThis.addEventListener('nativeuncaughterror', (e) => {
+    reportToCrashService((e as ErrorEvent).error)
+  })
+}
+
+// Send a caught error through the same pipeline
+reportError(new Error('something unrecoverable'))
 ```
+
+- `runtimeOptions.uncaughtErrorPolicy`: `'report'` (default) logs and keeps running; `'throw'` rethrows unhandled errors natively after reporting.
+- `throw escapeException(err)` (`import { escapeException } from 'ns:runtime'`) inside a native callback skips the events and hands the native caller the original native exception.
+- The events also fire on worker globals.
 
 ### Complete Error Handling Setup
 
@@ -840,12 +852,12 @@ const errorHandler: TraceErrorHandler = {
 Trace.setErrorHandler(errorHandler)
 
 // 4. Global error handlers
-Application.on(Application.uncaughtErrorEvent, (args) => {
-  Trace.error(args.error)
+globalThis.addEventListener('error', (e) => {
+  Trace.error(e.error)
 })
 
-Application.on(Application.discardedErrorEvent, (args) => {
-  Trace.error(args.error)
+globalThis.addEventListener('unhandledrejection', (e) => {
+  Trace.error(e.reason)
 })
 
 // 5. Start the app
