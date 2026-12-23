@@ -21,7 +21,7 @@ Clone and see for yourself: https://github.com/NativeScript/examples-best-practi
 
 ### [Rogue timers and intervals](rogue-timers.md)
 
-### [Various usages of @NativeClass() decorator](native-class.md)
+### [Best practices with NativeClass](native-class.md)
 
 ### [Android tips](android-tips.md)
 

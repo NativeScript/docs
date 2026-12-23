@@ -244,16 +244,16 @@ All flags are read from the environment of the `ns` process (the CLI forwards th
 
 ### Build & tooling
 
-| Environment variable                      | Purpose                                                                                                                                                             | Default              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `NS_VITE_VERBOSE`                         | `1`/`true` for verbose build logs (same as `--env.verbose`)                                                                                                         | unset                |
-| `NS_VITE_TYPECHECK`                       | Type-check mode override: `error`, `warn`, or `off` (see [Type checking](#type-checking))                                                                           | from `tsconfig.json` |
-| `NS_VITE_TYPECHECK_LOG`                   | `0`/`false` to suppress printing individual type diagnostics                                                                                                        | enabled              |
-| `NS_VITE_PROGRESS_OVERLAY`                | `0`/`false` to disable the on-device HMR progress overlay                                                                                                           | enabled              |
-| `NS_NATIVE_ES_CLASSES`                    | `1` to skip the `@NativeClass` ES5 downlevel and let the iOS runtime register plain ES classes natively (same as `--env.nativeESClasses`; never applies to Android) | unset                |
-| `NS_APP_COMPONENTS`                       | Comma-separated paths to custom Android `Activity`/`Application` classes to include in the bundle                                                                   | unset                |
-| `NS_VENDOR_INCLUDE` / `NS_VENDOR_EXCLUDE` | Comma-separated package names to force into / keep out of the dev-session vendor bundle                                                                             | auto-detected        |
-| `NS_DISABLE_OPTIMIZEDEPS`                 | `1` to disable Vite's dependency pre-bundling discovery                                                                                                             | unset                |
+| Environment variable                      | Purpose                                                                                                                                                 | Default              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `NS_VITE_VERBOSE`                         | `1`/`true` for verbose build logs (same as `--env.verbose`)                                                                                             | unset                |
+| `NS_VITE_TYPECHECK`                       | Type-check mode override: `error`, `warn`, or `off` (see [Type checking](#type-checking))                                                               | from `tsconfig.json` |
+| `NS_VITE_TYPECHECK_LOG`                   | `0`/`false` to suppress printing individual type diagnostics                                                                                            | enabled              |
+| `NS_VITE_PROGRESS_OVERLAY`                | `0`/`false` to disable the on-device HMR progress overlay                                                                                               | enabled              |
+| `NS_NATIVE_ES_CLASSES`                    | `1` to skip the global `@NativeClass` ES5 downlevel on Apple targets, `0`/`false` to force it (overrides [--env.nativeESClasses](#env-nativeesclasses)) | unset                |
+| `NS_APP_COMPONENTS`                       | Comma-separated paths to custom Android `Activity`/`Application` classes to include in the bundle                                                       | unset                |
+| `NS_VENDOR_INCLUDE` / `NS_VENDOR_EXCLUDE` | Comma-separated package names to force into / keep out of the dev-session vendor bundle                                                                 | auto-detected        |
+| `NS_DISABLE_OPTIMIZEDEPS`                 | `1` to disable Vite's dependency pre-bundling discovery                                                                                                 | unset                |
 
 ### Angular-specific
 
@@ -275,7 +275,7 @@ These exist for profiling and unusual workflows; the defaults are correct for no
 - `NS_VITE_HMR_TRANSFORM_CONCURRENCY=<n>` — override the transform fan-out (default `8`).
 - `NS_VITE_HMR_TRANSFORM_CACHE_MS=<ms>` — override the transform cache TTL.
 - `NS_VITE_HMR_BOOT_TRACE_IDLE_MS=<ms>` / `NS_VITE_HMR_BOOT_RECORD_IDLE_MS=<ms>` / `NS_VITE_HMR_BOOT_TRACE_PROGRESS_EVERY=<n>` — tune boot tracing/recording windows when profiling boot.
-- `NS_DEBUG_NATIVECLASS=1` — verbose logs from the `@NativeClass` transform.
+- `NS_DEBUG_NATIVECLASS=1` — verbose logs from the global `@NativeClass` ES5 downlevel transform.
 - `NS_CORE_EXTERNAL_DEBUG=1` — verbose logs from the `@nativescript/core` URL externalizer.
 - `NS_HMR_SELF_COMPILE_TEMPLATE=1` — (Vue) prefer self-compiled SFC template variants when serving.
 
@@ -372,7 +372,17 @@ Override the type-check mode for a run, e.g. `--env.typecheck=warn` (see [Type c
 
 ### --env.nativeESClasses
 
-Skip the `@NativeClass` ES5 downlevel on Apple targets (same as `NS_NATIVE_ES_CLASSES=1`)
+Skip the global `@NativeClass` ES5 downlevel for every file on Apple targets (same as `NS_NATIVE_ES_CLASSES=1`). The iOS runtime then registers the plain ES classes natively, and provides a global `NativeClass` decorator so decorated sources keep working. Android always ignores this switch: its static binding generator needs the downlevel.
+
+To opt in per file, on both platforms, import `NativeClass` from `ns:interop` instead. The bundler leaves the classes in a module that imports it as they are, with or without this flag. See [Import `NativeClass` from `ns:interop`](/guide/subclassing/#import-nativeclass-from-ns-interop).
+
+### --env.legacyInterop
+
+Compile code written against `ns:interop` and `ns:native` for runtimes that don't provide those modules. A class decorated with `ns:interop`'s `NativeClass` becomes the global `@NativeClass` form, and `ns:native` imports read the native globals, such as `UIView` or `android.view.View`. A use with no global equivalent, such as a dynamic `import('ns:native/...')`, fails the build. See [Building for older runtimes](/guide/subclassing/#building-for-older-runtimes).
+
+It needs the `@NativeClass` downlevel, so on Apple targets it can't be combined with `--env.nativeESClasses` or `NS_NATIVE_ES_CLASSES=1`: the build stops with an error.
+
+Without this flag, named and namespace imports of `ns:native/<platform>/<namespace>` are still lowered by the bundler, to the module's default export with a member read where each one is used. See [Named imports are lowered by the bundler](/guide/native-modules#named-imports-are-lowered-by-the-bundler).
 
 ### Additional flags
 

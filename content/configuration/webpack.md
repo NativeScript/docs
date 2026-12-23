@@ -87,6 +87,12 @@ Enable watching `node_modules` for changes. Useful when debugging plugins and ma
 
 Enables E2E (end-to-end) mode - this currently enables the `testID` property in `@nativescript/core`.
 
+### --env.legacyInterop
+
+Compile code written against `ns:interop` and `ns:native` for runtimes that don't provide those modules. A class decorated with `ns:interop`'s `NativeClass` becomes the global `@NativeClass` form, and `ns:native` imports read the native globals, such as `UIView` or `android.view.View`. A use with no global equivalent, such as a dynamic `import('ns:native/...')`, fails the build. See [Building for older runtimes](/guide/subclassing/#building-for-older-runtimes).
+
+Without this flag, named and namespace imports of `ns:native/<platform>/<namespace>` are still lowered by the bundler, to the module's default export with a member read where each one is used. See [Named imports are lowered by the bundler](/guide/native-modules#named-imports-are-lowered-by-the-bundler).
+
 ### Additional flags
 
 Additional env flags that are usually passed by the CLI automatically
