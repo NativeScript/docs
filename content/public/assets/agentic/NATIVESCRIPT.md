@@ -783,7 +783,7 @@ try {
 
 ### Global Error Events
 
-Since runtime 9.1, uncaught errors and unhandled promise rejections fire cancelable WHATWG events on `globalThis`, and the app keeps running by default. Use these, not `Application.uncaughtErrorEvent` / `Application.discardedErrorEvent` (core's wrappers around the deprecated `__onUncaughtError` / `__onDiscardedError` hooks, which run only when no listener called `preventDefault()`):
+Since runtime 9.1, uncaught errors and unhandled promise rejections fire cancelable WHATWG events on `globalThis`, and the app keeps running by default (older runtimes have no such events: use `Application.uncaughtErrorEvent` there). Use these, not `Application.uncaughtErrorEvent` / `Application.discardedErrorEvent` (core's wrappers around the deprecated `__onUncaughtError` / `__onDiscardedError` hooks, which run only when no listener called `preventDefault()`):
 
 ```typescript
 // Uncaught JavaScript errors (e is an ErrorEvent)
@@ -851,7 +851,7 @@ const errorHandler: TraceErrorHandler = {
 }
 Trace.setErrorHandler(errorHandler)
 
-// 4. Global error handlers
+// 4. Global error handlers (runtime 9.1+)
 globalThis.addEventListener('error', (e) => {
   Trace.error(e.error)
 })

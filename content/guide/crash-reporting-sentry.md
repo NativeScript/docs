@@ -224,6 +224,12 @@ export function initSentry() {
   globalThis.addEventListener('unhandledrejection', (e) =>
     Sentry.captureException(e.reason),
   )
+  if (__ANDROID__) {
+    // a Java thread crashed; the app is about to exit
+    globalThis.addEventListener('nativeuncaughterror', (e) =>
+      Sentry.captureException((e as ErrorEvent).error),
+    )
+  }
   Trace.setErrorHandler(errorHandler)
 }
 
@@ -247,6 +253,7 @@ const errorHandler: TraceErrorHandler = {
 In your main bootstrap file (`app.ts` or `main.ts`), initialize on launch:
 
 ```ts
+import { Application } from '@nativescript/core'
 import { initSentry } from './sentry'
 
 Application.on('launch', () => {
@@ -314,7 +321,7 @@ export default defineConfig({
 
 The `android.suppressCallJSMethodExceptions` option will suppress JavaScript exceptions like those using `throw` which can prevent them from showing up in Sentry.
 
-Since runtime 9.1, uncaught JavaScript errors don't crash the app by default: the runtime fires an `error` event on `globalThis` (`unhandledrejection` for promise rejections), which the listeners above send to Sentry, and keeps the app running. Don't call `preventDefault()` in them unless you want to stop the runtime from logging the error and rethrowing it. `runtimeOptions.uncaughtErrorPolicy: 'throw'` rethrows them natively after reporting. The `discardUncaughtJsExceptions` option is deprecated, so remove it from your config. See [Error handling](/guide/error-handling#uncaught-errors).
+Since runtime 9.1, uncaught JavaScript errors don't crash the app by default: the runtime fires an `error` event on `globalThis` (`unhandledrejection` for promise rejections), which the listeners above send to Sentry, and keeps the app running. On older runtimes, listen to `Application.uncaughtErrorEvent` instead. Don't call `preventDefault()` in them unless you want to stop the runtime from logging the error and rethrowing it. `runtimeOptions.uncaughtErrorPolicy: 'throw'` rethrows them natively after reporting. The `discardUncaughtJsExceptions` option is deprecated, so remove it from your config. See [Error handling](/guide/error-handling#uncaught-errors).
 
 ## Flavor Notes
 

@@ -125,7 +125,7 @@ The policy covers every unhandled error. When a native caller must receive one s
 
 ### `Application.uncaughtErrorEvent`
 
-`Application.uncaughtErrorEvent` and `Application.discardedErrorEvent` are how `@nativescript/core` exposes the runtime's legacy `global.__onUncaughtError` and `global.__onDiscardedError` hooks, which are deprecated. Existing listeners keep working, but they run only for errors that no `error` or `unhandledrejection` listener handled with `preventDefault()`, after those listeners. Prefer the `globalThis` events in new code; they also give you `preventDefault()`, `rejectionhandled` and the original promise.
+`Application.uncaughtErrorEvent` and `Application.discardedErrorEvent` are how `@nativescript/core` exposes the runtime's legacy `global.__onUncaughtError` and `global.__onDiscardedError` hooks, which are deprecated. Existing listeners keep working, but they run only for errors that no `error` or `unhandledrejection` listener handled with `preventDefault()`, after those listeners. On Android, `Application.uncaughtErrorEvent` also fires for [native crashes](#native-crashes-on-android) that no `nativeuncaughterror` listener prevented. On runtimes older than 9.1, which don't have the `globalThis` events, it is the only way to listen for uncaught errors. Prefer the `globalThis` events in new code; they also give you `preventDefault()`, `rejectionhandled` and the original promise.
 
 ## Disabling rethrowing of uncaught JS exceptions to native
 
