@@ -175,7 +175,7 @@ const MyView = NativeClass()(
 
 ### Overriding Initializers
 
-An ES class can't override `init` or any other `init*` method: the runtime rejects a class that defines one. Use the constructor instead. It runs for every instance, including the ones native code creates, such as a view controller loaded from a storyboard or a cell a table view reuses. See [The constructor always runs](/guide/subclassing/#the-constructor-always-runs).
+An ES class can't override `init` or another of its base class's initializers, such as `initWithFrame`: the runtime rejects a class that defines one. Use the constructor instead. It runs for every instance, including the ones native code creates, such as a view controller loaded from a storyboard or a cell a table view reuses. See [The constructor always runs](/guide/subclassing/#the-constructor-always-runs).
 
 The constructor takes a single options object. To pick the native initializer, pass its tokens under `[initializer.args]`: `{ frame }` selects `initWithFrame:`, `{ coder }` selects `initWithCoder:`. Without it, `init` runs.
 
@@ -203,7 +203,7 @@ const badge = new BadgeView({
 })
 ```
 
-When native code started the construction, `options[initializer.native]` is a frozen `{ selector, args }` holding the initializer's selector (for example `'initWithCoder:'`) and its arguments. `super(options)` then runs that initializer with those arguments. `MyClass.alloc().initWithFrame(frame)` from JavaScript takes the same path, so prefer `new`, which can pass your own options.
+When native code started the construction, `options[initializer.native]` is a frozen `{ selector, args }` holding the initializer's selector (for example `'initWithCoder:'`) and its arguments. `super(options)` then runs that initializer with those arguments. When the object reached JavaScript already initialized, `selector` is `null` and no initializer runs. `MyClass.alloc().initWithFrame(frame)` from JavaScript takes the same path, so prefer `new`, which can pass your own options.
 
 Don't name your own options after the tokens of one of the base class's initializers. Without `[initializer.args]`, `super(options)` throws when the keys of `options` are exactly such a set of tokens, for example `{ frame }` on a `UIView` subclass. If your class needs an option with that name, pass `super` an object without it.
 
@@ -386,4 +386,4 @@ const MyViewController = UIViewController.extend(
 )
 ```
 
-A class written with the global `@NativeClass` (without importing it from `ns:interop`) declared protocols and exposed methods with the statics `ObjCProtocols` and `ObjCExposedMethods`, and set up instances in an `init` override or a static factory, because its constructor didn't run for instances native code created. These forms are deprecated: on a class that imports `NativeClass` from `ns:interop`, the statics still work but log a deprecation warning, and `init*` methods are rejected.
+A class written with the global `@NativeClass` (without importing it from `ns:interop`) declared protocols and exposed methods with the statics `ObjCProtocols` and `ObjCExposedMethods`, and set up instances in an `init` override or a static factory, because its constructor didn't run for instances native code created. These forms are deprecated: on a class that imports `NativeClass` from `ns:interop`, the statics still work but log a deprecation warning, and methods that override an initializer are rejected.

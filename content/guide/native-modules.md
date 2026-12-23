@@ -24,7 +24,7 @@ The modules hand back the very same objects as the globals, so you can mix both 
 | [`ns:runtime`](#ns-runtime)                 | Runtime configuration, exception forwarding and memory diagnostics                                    |
 
 ::: info Requirements
-`ns:native` needs the NativeScript 9.2 runtimes and the `@nativescript/webpack` or `@nativescript/vite` releases that ship with them. `ns:interop` already shipped in the 9.1 runtimes. The typings are in `@nativescript/types` 9.2.1.
+`ns:native` needs the NativeScript 9.2 runtimes and the `@nativescript/webpack` or `@nativescript/vite` releases that ship with them. Late 9.1 runtimes shipped an earlier `ns:interop` without `NativeClass`, `initializer` or `newJavaArray`, so use the 9.2 runtimes for everything on this page. The typings are in `@nativescript/types` 9.2.1.
 :::
 
 ## `ns:native`
@@ -74,12 +74,14 @@ The base module, `ns:native`, has three functions for lookups you make while the
 ```ts
 import { namespace, resolve } from 'ns:native'
 
-const UIKit = namespace('ns:native/ios/UIKit')
-const view = UIKit.UIView.new()
-
-const OnClickListener = resolve(
-  'ns:native/android/android.view/View.OnClickListener',
-)
+if (__APPLE__) {
+  const UIKit = namespace('ns:native/ios/UIKit')
+  const view = UIKit.UIView.new()
+} else {
+  const OnClickListener = resolve(
+    'ns:native/android/android.view/View.OnClickListener',
+  )
+}
 ```
 
 ### Namespace objects
@@ -174,7 +176,7 @@ Runtime configuration and plumbing.
 
 | export                                    | description                                                                                                              |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `getConfig(key)`, `setConfig(key, value)` | Read and set runtime config keys, such as `wrapperLifetimeMode` or `debug`                                               |
+| `getConfig(key)`, `setConfig(key, value)` | Read and set runtime config keys, such as `debug`. Some keys, such as `wrapperLifetimeMode`, are read-only               |
 | `escapeException(error)`                  | Marks an error so that, thrown back across a native callback, the native caller receives the native exception it carries |
 | `setExternalSize(target, bytes)`          | iOS: tells the garbage collector how much native memory a native object holds                                            |
 | `getExternalSize(target)`                 | iOS: the size set with `setExternalSize`                                                                                 |
@@ -194,11 +196,11 @@ getConfig('wrapperLifetimeMode') // 'resurrecting', 'canary' or, on iOS, 'rooted
 setConfig('debug', 'esm,fetch')
 ```
 
-`setConfig` throws a `TypeError` for an unknown key, an invalid value, or a read-only key. The wrapper lifetime keys are read-only: set them in [`nativescript.config.ts`](/configuration/nativescript) instead.
+`setConfig` throws a `TypeError` for an unknown key, an invalid value, or a read-only key. `wrapperLifetimeMode` and `wrapperLifetimeScope` are read-only: set them under `runtimeOptions.wrapperLifetime` in [`nativescript.config.ts`](/configuration/nativescript) instead.
 
 ## The global `interop`
 
-The global `interop` and the Android casts (`long`, `byte`, …, `Array.create`) are a compatibility layer built from these modules. Their members are the modules' own objects: `interop.Pointer === require('ns:interop').Pointer`, and on Android the `long` global is `ns:interop/android`'s `long`. The difference is that the globals are ordinary writable objects, while the modules are frozen.
+The global `interop` and the Android casts (`long`, `byte`, …, `Array.create`) are a compatibility layer built from these modules. Their members are the modules' own objects: on iOS, `interop.Pointer === require('ns:interop').Pointer` (`interop.types` merges both modules' `types`), and on Android the `long` global is `ns:interop/android`'s `long`. The difference is that the globals are ordinary writable objects, while the modules are frozen.
 
 ## Rules for `ns:` modules
 

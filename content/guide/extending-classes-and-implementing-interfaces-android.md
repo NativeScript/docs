@@ -331,7 +331,7 @@ The `bundle.js` and `vendor.js` files are not loaded early enough in the applica
 With `@nativescript/vite`, list the file in the [`NS_APP_COMPONENTS`](/configuration/vite) environment variable instead. Under HMR, Vite still builds a listed `Application` into the APK, so the class is prebuilt. It recognizes the file by a class that extends `android.app.Application` or `androidx.multidex.MultiDexApplication` directly.
 
 ::: warning Note
-This approach will not work if `application.android.ts` requires external modules, such as npm packages or other files of your app. Built-in `ns:` modules such as `ns:interop` are provided by the runtime, so you can import them.
+This approach will not work if `application.android.ts` requires external modules, such as npm packages or other files of your app.
 :::
 
 <!-- TODO: add Preview -->
@@ -698,7 +698,7 @@ export default defineConfig({
 })
 ```
 
-Under HMR nothing is prebuilt, so expect a warning for every class there.
+Under Vite HMR, only a custom `Application` is prebuilt, so expect a warning for every other class there.
 
 ::: tip
 Java types are also available as modules (experimental): `import { Button } from 'ns:native/android/android.widget'` gives the same class as `android.widget.Button`, and the static binding generator prebuilds a subclass of either. See [`ns:native`](/guide/native-modules#ns-native).

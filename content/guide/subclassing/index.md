@@ -48,8 +48,8 @@ import { NativeClass } from 'ns:interop'
 @NativeClass()
 class MyView extends UIView {}
 
-const Runnable = NativeClass()(
-  class extends java.lang.Object {
+const Task = NativeClass()(
+  class extends java.lang.Runnable {
     run() {}
   },
 )
@@ -162,7 +162,7 @@ On Android, the Java class of an ES class that extends another ES class extends 
 
 ## Things to know
 
-- **No `init` methods.** Use the constructor. An ES class that defines `init` (on iOS, any `init*` method) is rejected.
+- **No initializer overrides.** Use the constructor. An ES class that defines `init` (on iOS, a method that overrides one of the base class's initializers, such as `initWithFrame`) is rejected.
 - **No `#private` fields in canary mode.** In [canary mode](/guide/object-lifetime#canary-mode), an instance's wrapper can be replaced while native code keeps the object, and private names can't be carried over to the new wrapper. Use ordinary properties, or a `WeakMap` keyed by the instance.
 - **Class clusters behave like Objective-C.** An ES subclass of a class cluster is a real subclass, so `class S extends NSMutableArray {}` followed by `S.arrayWithArray(...)` raises "method only defined for abstract class", exactly as it would in Objective-C.
 - **Creating an instance of the same class in its constructor.** While native code constructs an instance, the first construction of that class to reach `super()` takes native code's instance. A constructor that creates another instance of its own class does so after `super()`.
@@ -173,16 +173,16 @@ The migration is opt-in, per file. Import `NativeClass` from `ns:interop` in a f
 
 What changes when you move a class:
 
-| before                                              | now                                                    |
-| --------------------------------------------------- | ------------------------------------------------------ |
-| global `@NativeClass`                               | `import { NativeClass } from 'ns:interop'`             |
-| static `initWithOwner` factories                    | the constructor                                        |
-| an `init()` override                                | the constructor                                        |
-| `@JavaProxy('org.example.MainActivity')`            | `@NativeClass({ name: 'org.example.MainActivity' })`   |
-| `@Interfaces([...])` or `static interfaces`         | `@NativeClass({ android: { interfaces: [...] } })`     |
-| `static ObjCProtocols`, `static ObjCExposedMethods` | `@NativeClass({ ios: { protocols, exposedMethods } })` |
-| `this.super.method()`                               | `super.method()`                                       |
-| `return global.__native(this)` in a constructor     | nothing                                                |
+| before                                              | now                                                               |
+| --------------------------------------------------- | ----------------------------------------------------------------- |
+| global `@NativeClass`                               | `import { NativeClass } from 'ns:interop'`                        |
+| static `initWithOwner` factories                    | the constructor                                                   |
+| an `init()` override                                | the constructor                                                   |
+| `@JavaProxy('org.example.MainActivity')`            | `@NativeClass({ name: 'org.example.MainActivity', eager: true })` |
+| `@Interfaces([...])` or `static interfaces`         | `@NativeClass({ android: { interfaces: [...] } })`                |
+| `static ObjCProtocols`, `static ObjCExposedMethods` | `@NativeClass({ ios: { protocols, exposedMethods } })`            |
+| `this.super.method()`                               | `super.method()`                                                  |
+| `return global.__native(this)` in a constructor     | nothing                                                           |
 
 For example, a delegate that used a static factory:
 
@@ -241,7 +241,9 @@ const handler = new TapHandlerImpl({ owner: new WeakRef(this) })
 
 :::
 
-The old statics and `@Interfaces` still work on ES classes, with a deprecation warning. If you set both a static and the matching option, the option wins. `JavaProxy` logs a deprecation warning too. Classes created with `.extend()` are unchanged.
+The old statics and `@Interfaces` still work on ES classes, with a deprecation warning. If you set both a static and the matching option, the option wins. Classes created with `.extend()` are unchanged.
+
+`@JavaProxy` generated its class as soon as the module ran, so it always behaved like `eager: true`. Keep `eager: true` when you move such a class, unless your JavaScript uses the class before native code looks it up by name (see [Registration is lazy](#registration-is-lazy)).
 
 ### Building for older runtimes
 

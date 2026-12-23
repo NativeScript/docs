@@ -176,7 +176,7 @@ TODO: document or remove?
 ### bundler
 
 ```ts
-bundler: 'webpack' | 'rspack' | 'vite' = 'vite'
+bundler: 'webpack' | 'rspack' | 'vite'
 ```
 
 Sets the bundler to use. Defaults to `webpack`. See [Vite](./vite) and [webpack](./webpack).
@@ -331,7 +331,7 @@ The top-level `showErrorDisplay` and `uncaughtErrorPolicy` moved to [runtimeOpti
 `runtimeOptions` is available in `nativescript@9.2.0` or newer.
 :::
 
-`runtimeOptions` holds the options the runtimes read at launch. The CLI writes them into the app's `package.json` for the platform being built, where that platform's runtime reads them, and leaves out the ones only the other platform's runtime reads. Keys the CLI doesn't know are written to the top level of that file. No other config key is written there.
+`runtimeOptions` holds the options the runtimes read at launch. The CLI writes them into the app's `package.json` for the platform being built, where that platform's runtime reads them, and leaves out the ones only the other platform's runtime reads. Keys the CLI doesn't know are written to the top level of that file. Keys only the CLI and the bundlers read, such as `appPath`, `bundler`, `hooks` and `cli`, are not written there.
 
 Options marked iOS or Android are read by that platform's runtime only. To give platforms different values, pass [defineConfig](#defineconfig) a function and branch on `platform`:
 
@@ -420,7 +420,7 @@ How long the JS wrappers of native objects live. See [Object Lifetime and Findin
 - `'canary'`: no resurrection. A wrapper dies with its JS references. The JS properties of wrappers in `scope` live on until the native object is deallocated, and come back on the next wrapper for it.
 - `'rooted'` (iOS only; Android falls back to `'resurrecting'`): no resurrection. A wrapper in `scope` is a strong root while native code retains its object, and weak otherwise.
 
-`scope`: which wrappers a mode other than `'resurrecting'` applies to. `'extended'` (default) for instances of JS-extended native classes, `'all'` for every wrapper.
+`scope`: which wrappers keep their JS properties in `'canary'` mode (on iOS, also which wrappers `'rooted'` applies to). `'extended'` (default) for instances of JS-extended native classes, `'all'` for every wrapper.
 
 `warnings` (iOS): warn when a resurrected wrapper lost JS state. Defaults to `true` in debug builds.
 

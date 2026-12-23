@@ -109,7 +109,7 @@ That makes a `WeakMap` the right place for side data on native objects: its entr
 
 - **No `#private` fields in native subclasses.** An instance's wrapper can be replaced while native code keeps the object, and private names can't be carried over to the new one. Use ordinary properties, or a `WeakMap` keyed by the instance.
 - **Break back references with `WeakRef`.** See [The trade-off: real cycles leak](#the-trade-off-real-cycles-leak).
-- **Don't override native methods by assignment.** Native code never calls a JS property you set on an instance: it sends the message, which runs the class's implementation. On iOS in debug builds, under `canary` and `rooted`, assigning a native method's name on an instance (`view.layoutSubviews = fn`) throws a `TypeError` that names the method and the class. Override it in a subclass instead.
+- **Don't override native methods by assignment.** On iOS, native code never calls a JS property you set on an instance: it sends the message, which runs the class's implementation. In debug builds, under `canary` and `rooted`, assigning a native method's name on an instance (`view.layoutSubviews = fn`) throws a `TypeError` that names the method and the class. On Android, Java still calls such a property on an instance of your subclass, but the runtime warns that this may stop working in a future version. Override the method in the subclass instead.
 
 ## The trade-off: real cycles leak
 
@@ -174,7 +174,7 @@ const { cycles } = findLeakCycles()
 
 The iOS leak probe is `NativeScriptLeakProbe.framework`, which app templates embed in debug builds only. Without it, `getWrapperClassCounts()`, `findLeakCycles()` and `prepareHeapSnapshot()` throw an error that names the framework.
 
-While the framework is embedded, it also:
+While the framework is embedded, in debug builds or with `leakProbe: true`, it also:
 
 - adds the wrapped native objects and the references between the two heaps to every heap snapshot, including the ones you take in DevTools;
 - logs which classes grew each time the app gets a memory warning;
@@ -228,7 +228,7 @@ addEventListener('releasednativeaccess', (event) => {
 })
 ```
 
-While you hunt a lifetime bug, make every use throw right where it happens:
+While you hunt a lifetime bug, make JavaScript that passes a released object to native code throw a `ReferenceError` right where it happens:
 
 ```ts
 import { setConfig } from 'ns:runtime'
@@ -257,10 +257,10 @@ export default defineConfig(({ platform }) => ({
 
 The `wrapperLifetime` options go under `runtimeOptions` in [`nativescript.config.ts`](/configuration/nativescript):
 
-| option                        | values                                             | description                                                                                                         |
-| ----------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `mode`                        | `'resurrecting'` (default), `'canary'`, `'rooted'` | The wrapper lifetime mode. `'rooted'` is iOS only                                                                   |
-| `scope`                       | `'extended'` (default), `'all'`                    | Which wrappers a mode other than `'resurrecting'` applies to: instances of your native subclasses, or every wrapper |
-| `warnings`                    | `boolean`                                          | iOS: warn when a resurrected wrapper lost its JS state. On by default in debug builds                               |
-| `allowShadowingNativeMembers` | `boolean`                                          | iOS: allow assigning a native method's name on an instance in debug builds, instead of throwing                     |
-| `leakProbe`                   | `boolean`                                          | iOS: turn on the leak probe's memory-warning log and Darwin notifications. On by default in debug builds            |
+| option                        | values                                             | description                                                                                                |
+| ----------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `mode`                        | `'resurrecting'` (default), `'canary'`, `'rooted'` | The wrapper lifetime mode. `'rooted'` is iOS only                                                          |
+| `scope`                       | `'extended'` (default), `'all'`                    | Which wrappers keep their JS properties in `canary` mode (on iOS, also which wrappers `rooted` applies to) |
+| `warnings`                    | `boolean`                                          | iOS: warn when a resurrected wrapper lost its JS state. On by default in debug builds                      |
+| `allowShadowingNativeMembers` | `boolean`                                          | iOS: allow assigning a native method's name on an instance in debug builds, instead of throwing            |
+| `leakProbe`                   | `boolean`                                          | iOS: turn on the leak probe's memory-warning log and Darwin notifications. On by default in debug builds   |
