@@ -371,7 +371,7 @@ These options used to live at the top level or under `android`. The old location
 ### runtimeOptions.profiling
 
 ```ts
-runtimeOptions.profiling: 'counters' | 'timeline' | 'lifecycle' = 'timeline'
+runtimeOptions.profiling: 'counters' | 'timeline' | 'lifecycle'
 ```
 
 Enable profiling. In most cases when profiling, you would use `timeline`. The top-level [profiling](#profiling) overrides it.
@@ -447,7 +447,7 @@ export default defineConfig({
 ### runtimeOptions.moduleHttpCache
 
 ```ts
-runtimeOptions.moduleHttpCache: boolean = false
+runtimeOptions.moduleHttpCache: boolean
 ```
 
 Start with the HTTP module cache enabled. Defaults to `true`.
@@ -455,7 +455,7 @@ Start with the HTTP module cache enabled. Defaults to `true`.
 ### runtimeOptions.appSchemeOrigins
 
 ```ts
-runtimeOptions.appSchemeOrigins: boolean = true
+runtimeOptions.appSchemeOrigins: boolean
 ```
 
 Give modules `app:///<path>` origins, and set `import.meta.url`, `import.meta.filename` and `import.meta.dirname` from the module's real path. Defaults to `false`: modules keep `file://` origins.
@@ -463,7 +463,7 @@ Give modules `app:///<path>` origins, and set `import.meta.url`, `import.meta.fi
 ### runtimeOptions.disableSourceMapURLRewrite
 
 ```ts
-runtimeOptions.disableSourceMapURLRewrite: boolean = true
+runtimeOptions.disableSourceMapURLRewrite: boolean
 ```
 
 Leave `sourceMappingURL` comments as they are instead of rewriting them for DevTools.
@@ -471,7 +471,7 @@ Leave `sourceMappingURL` comments as they are instead of rewriting them for DevT
 ### runtimeOptions.showErrorDisplay
 
 ```ts
-runtimeOptions.showErrorDisplay: boolean = true
+runtimeOptions.showErrorDisplay: boolean
 ```
 
 iOS only. Show a visual error display when an uncaught JS exception occurs.
@@ -479,7 +479,7 @@ iOS only. Show a visual error display when an uncaught JS exception occurs.
 ### runtimeOptions.jit
 
 ```ts
-runtimeOptions.jit: boolean = false
+runtimeOptions.jit: boolean
 ```
 
 iOS only. Set to `false` to force the V8 interpreter (Mac Catalyst). The JIT needs the `com.apple.security.cs.allow-jit` entitlement.
@@ -501,7 +501,7 @@ iOS only. Raise the V8 heap limit as the app nears it, while the process has mem
 ### runtimeOptions.enforceImportAttributes
 
 ```ts
-runtimeOptions.enforceImportAttributes: boolean = true
+runtimeOptions.enforceImportAttributes: boolean
 ```
 
 Android only. Reject imports whose attributes don't match the module instead of warning. Defaults to `false`.
@@ -509,17 +509,17 @@ Android only. Reject imports whose attributes don't match the module instead of 
 ### runtimeOptions.v8Flags
 
 ```ts
-runtimeOptions.v8Flags: string = '--expose_gc --trace=true'
+runtimeOptions.v8Flags: string
 ```
 
-Android only. Flags passed to the V8 runtime. `--expose_gc` is **required**: the runtime uses it.
+Android only. Flags passed to the V8 runtime, for example `'--expose_gc --trace=true'`. `--expose_gc` is **required**: the runtime uses it.
 
 For a list of [available v8 flags see this Gist](https://gist.github.com/cevek/ef1c9761a67d80d642f98cc75885bf31).
 
 ### runtimeOptions.codeCache
 
 ```ts
-runtimeOptions.codeCache: boolean = true
+runtimeOptions.codeCache: boolean
 ```
 
 Android only. Enables the V8 code cache.
@@ -529,7 +529,7 @@ Android only. Enables the V8 code cache.
 ### runtimeOptions.profilerOutputDir
 
 ```ts
-runtimeOptions.profilerOutputDir: string = './profiling'
+runtimeOptions.profilerOutputDir: string
 ```
 
 Android only. Sets the directory for profiler output files.
@@ -537,7 +537,7 @@ Android only. Sets the directory for profiler output files.
 ### runtimeOptions.gcThrottleTime
 
 ```ts
-runtimeOptions.gcThrottleTime: number = 20 // in ms
+runtimeOptions.gcThrottleTime: number
 ```
 
 Android only. Trigger a GC periodically (in `ms`). Defaults to `0` (disabled).
@@ -563,7 +563,7 @@ When set, it also requires [memoryCheckInterval](#runtimeoptions-memorycheckinte
 ### runtimeOptions.handleTimeZoneChanges
 
 ```ts
-runtimeOptions.handleTimeZoneChanges: boolean = true
+runtimeOptions.handleTimeZoneChanges: boolean
 ```
 
 Android only. Notify the app when the time zone changes. Defaults to `false`.
@@ -571,7 +571,7 @@ Android only. Notify the app when the time zone changes. Defaults to `false`.
 ### runtimeOptions.maxLogcatObjectSize
 
 ```ts
-runtimeOptions.maxLogcatObjectSize: number = 9999
+runtimeOptions.maxLogcatObjectSize: number
 ```
 
 Android only. Sets the max length of a single logged string. Defaults to `1024`.
@@ -579,7 +579,7 @@ Android only. Sets the max length of a single logged string. Defaults to `1024`.
 ### runtimeOptions.forceLog
 
 ```ts
-runtimeOptions.forceLog: boolean = true
+runtimeOptions.forceLog: boolean
 ```
 
 Android only. Enable logging in release builds. Defaults to `false`.
@@ -605,7 +605,7 @@ Android only. Enable the multithreaded JavaScript engine. Defaults to `false`.
 ### runtimeOptions.interfaceProxies
 
 ```ts
-runtimeOptions.interfaceProxies: boolean = true
+runtimeOptions.interfaceProxies: boolean
 ```
 
 Android only. Implement an interface that has no class in the APK through a `java.lang.reflect.Proxy`, instead of generating a dex for it. Defaults to `false`.
@@ -613,7 +613,7 @@ Android only. Implement an interface that has no class in the APK through a `jav
 ### runtimeOptions.warnRuntimeGeneratedClasses
 
 ```ts
-runtimeOptions.warnRuntimeGeneratedClasses: boolean = true
+runtimeOptions.warnRuntimeGeneratedClasses: boolean
 ```
 
 Android only. In debuggable apps, warn for each class the runtime generates because the APK has no usable prebuilt one. Defaults to `false`.
@@ -911,7 +911,7 @@ For comprehensive security guidance and best practices, see the [Security Guide]
 ### security.allowRemoteModules
 
 ```ts
-runtimeOptions.security.allowRemoteModules: boolean = false;
+runtimeOptions.security.allowRemoteModules: boolean
 ```
 
 Enable remote ES module loading in production builds.
@@ -941,7 +941,7 @@ Remote modules bypass App Store/Play Store code review and can access any native
 ### security.remoteModuleAllowlist
 
 ```ts
-runtimeOptions.security.remoteModuleAllowlist: string[] = [];
+runtimeOptions.security.remoteModuleAllowlist: string[]
 ```
 
 Restrict remote modules to specific URL prefixes. Only used when `allowRemoteModules` is `true`.

@@ -50,7 +50,7 @@ import { TextView } from 'ns:native/android/android.widget'
 
 ### Shared code
 
-Another platform's namespace is valid, just empty. An Android build that reads `ns:native/ios/UIKit` gets `undefined` for every name, so code shared between platforms doesn't need a separate build path for each one.
+Another platform's namespace is valid but empty. An Android build that reads `ns:native/ios/UIKit` gets `undefined` for every name, so code shared between platforms doesn't need a separate build path for each one.
 
 A name the namespace doesn't export, one missing from the app's metadata, and one the device doesn't have (a class from a newer iOS version or API level) also read as `undefined`. That makes availability checks cheap:
 

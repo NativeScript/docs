@@ -173,8 +173,6 @@ const MyView = NativeClass()(
 )
 ```
 
-The iOS typings declare native properties as fields, so TypeScript reports an accessor that overrides one as error TS2611. In TypeScript, put `// @ts-expect-error` above the getter.
-
 ### Overriding Initializers
 
 An ES class can't override `init` or any other `init*` method: the runtime rejects a class that defines one. Use the constructor instead. It runs for every instance, including the ones native code creates, such as a view controller loaded from a storyboard or a cell a table view reuses. See [The constructor always runs](/guide/subclassing/#the-constructor-always-runs).
@@ -257,6 +255,10 @@ const MyAppDelegate = NativeClass({
 )
 ```
 
+:::
+
+::: warning Application.ios.delegate
+When you assign a delegate class to `Application.ios.delegate`, `@nativescript/core` 9.2 looks for `UIApplicationDelegate` only in a static `ObjCProtocols`, and warns when it isn't there, even if `ios.protocols` lists it. For that class, keep `static ObjCProtocols = [UIApplicationDelegate]` for now, as shown in [Application](/core/application).
 :::
 
 Let's look how to declare a delegate in TypeScript by setting one for the [Tesseract-OCR-iOS](https://github.com/gali8/Tesseract-OCR-iOS/wiki/Using-Tesseract-OCR-iOS/6510b29bbf18655f29a26f484b00a24cc66ed88b) API:

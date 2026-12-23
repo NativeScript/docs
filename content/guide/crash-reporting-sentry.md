@@ -314,7 +314,7 @@ export default defineConfig({
 })
 ```
 
-The `android.suppressCallJSMethodExceptions` option will suppress JavaScript exceptions like those using `throw` which can prevent them from showing up in Sentry so just keep that in mind.
+The `android.suppressCallJSMethodExceptions` option will suppress JavaScript exceptions like those using `throw` which can prevent them from showing up in Sentry.
 
 Since runtime 9.1, uncaught JavaScript errors don't crash the app by default: the runtime reports them through `Application.uncaughtErrorEvent`, which the `uncaughtError` listener above sends to Sentry, and keeps the app running. `runtimeOptions.uncaughtErrorPolicy: 'throw'` rethrows them natively after reporting. The `discardUncaughtJsExceptions` option is deprecated, so remove it from your config. See [Error handling](/guide/error-handling#uncaught-errors).
 

@@ -328,10 +328,10 @@ The source code of `application.android.ts` is bundled separately as `applicatio
 
 The `bundle.js` and `vendor.js` files are not loaded early enough in the application launch. That's why the logic in `application.android.ts` is needed to be bundled separately in order to be loaded as early as needed in the application lifecycle.
 
-With `@nativescript/vite`, list the file in the [`NS_APP_COMPONENTS`](/configuration/vite) environment variable instead.
+With `@nativescript/vite`, list the file in the [`NS_APP_COMPONENTS`](/configuration/vite) environment variable instead. Under HMR, Vite still builds a listed `Application` into the APK, so the class is prebuilt. It recognizes the file by a class that extends `android.app.Application` or `androidx.multidex.MultiDexApplication` directly.
 
 ::: warning Note
-This approach will not work if `application.android.ts` requires external modules.
+This approach will not work if `application.android.ts` requires external modules, such as npm packages or other files of your app. Built-in `ns:` modules such as `ns:interop` are provided by the runtime, so you can import them.
 :::
 
 <!-- TODO: add Preview -->

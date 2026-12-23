@@ -219,7 +219,7 @@ In debug builds, its Memory panel calls `prepareHeapSnapshot()` from `ns:runtime
 
 These work alongside every mode.
 
-**Released objects (iOS).** `releasedObjectPolicy` in `ns:runtime` decides what happens when JS uses a wrapper whose native object was already released. By default it's reported: a released object passed to native code becomes `nil`, and a `releasednativeaccess` event fires on `globalThis` with an error whose stack points at the call site. (Calling a method on a released wrapper always throws a `ReferenceError`.) That makes it easy to send to a crash reporter:
+**Released objects (iOS).** `releasedObjectPolicy` in `ns:runtime` decides what happens when JS uses a wrapper whose native object was already released. By default it's reported: a released object passed to native code becomes `nil`, and a `releasednativeaccess` event fires on `globalThis` with an error whose stack points at the call site. (Calling a method on a released wrapper always throws a `ReferenceError`.) You can forward it to a crash reporter:
 
 ```ts
 addEventListener('releasednativeaccess', (event) => {
