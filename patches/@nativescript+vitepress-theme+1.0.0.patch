@@ -27,15 +27,15 @@ index c4952ca..6bd21f7 100644
    }
  }), Wp = /* @__PURE__ */ h("a", {
 -  href: "https://blog.nativescript.org/nativescript-8-9-announcement",
-+  href: "https://blog.nativescript.org/nativescript-9-1-announcement/",
++  href: "https://blog.nativescript.org/nativescript-9-2-announcement/",
    target: "_blank",
    class: "bg-white text-white dark:border-white/10 dark:bg-transparent flex flex-col content-center items-center justify-center px-4 py-2 dark:border-b md:flex-row"
  }, [
    /* @__PURE__ */ h("span", { class: "dark:text-white text-sm font-medium text-gray-800" }, [
 -    /* @__PURE__ */ h("b", null, "🚀 8.9 Released!"),
 -    /* @__PURE__ */ He(" → ⚡️ New Node-API Engine Preview, 📲 ns widget ios, 💅 Tailwind v4 and more...")
-+    /* @__PURE__ */ h("b", null, "NativeScript 9.1 Released"),
-+    /* @__PURE__ */ He(" → V8 14.9, Vite 8 HMR, built for rapid agentic visual iteration")
++    /* @__PURE__ */ h("b", null, "NativeScript 9.2 Released"),
++    /* @__PURE__ */ He(" → Native APIs are modules now, Apple TV, 2–3× faster module loading")
    ]),
    /* @__PURE__ */ h("div", { class: "dark:text-white ml-2 text-sm font-bold text-gray-900 underline" }, [
 -    /* @__PURE__ */ He(" Read Announcement"),
