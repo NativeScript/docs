@@ -381,7 +381,8 @@ Additional env flags that are passed by the CLI automatically
 - `--env.android` - `true` when running on Android
 - `--env.ios` - `true` when running on iOS
 - `--env.visionos` - `true` when running on visionOS
-- `--env.platform=<platform>` - for specifying the platform to use. Can be `android`, `ios`, or `visionos`.
+- `--env.tvos` - `true` when running on tvOS
+- `--env.platform=<platform>` - for specifying the platform to use. Can be `android`, `ios`, `visionos`, or `tvos`.
 - `--env.hmr` - `true` when building with HMR enabled
 
 ## Global "magic" variables
@@ -412,7 +413,13 @@ We define a few useful globally available variables that you can use to alter lo
     // we are running on visionOS
   }
   ```
-- `__APPLE__`, `true` when the platform is iOS or visionOS
+- `__TVOS__`, `true` when the platform is tvOS
+  ```ts
+  if (__TVOS__) {
+    // we are running on tvOS
+  }
+  ```
+- `__APPLE__`, `true` when the platform is iOS, visionOS or tvOS
   ```ts
   if (__APPLE__) {
     // we are running on an Apple platform

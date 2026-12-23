@@ -11,9 +11,10 @@ NativeScript provides platform APIs directly to the JavaScript runtime (_with st
 
 Some popular use cases:
 
-- Building Web, iOS, Android and Vision Pro apps with a shared codebase (aka, cross platform apps)
+- Building Web, iOS, Android, Apple TV and Vision Pro apps with a shared codebase (aka, cross platform apps)
 - Building native platform apps with portable JavaScript skills
 - Augmenting JavaScript projects with platform API capabilities
+- Apple TV development with [tvOS](/guide/tvos)
 - AndroidTV and Watch development
 - watchOS development
 - Learning native platforms through JavaScript understanding
@@ -67,6 +68,6 @@ On most pages, the right sidebar (hidden on mobile) contains an outline of the c
 
 ## Ready to dive in?
 
-You will want to setup your development machine using the [Environment Setup guide](/setup/) which involves preparing your machine for iOS and Android development as well as installing the [NativeScript CLI](https://www.npmjs.com/package/nativescript) via `npm install -g nativescript`
+You will want to setup your development machine using the [Environment Setup guide](/setup/) which involves preparing your machine for iOS and Android development as well as installing the [NativeScript CLI](https://www.npmjs.com/package/nativescript) via `npm install -g nativescript`. Building for Apple TV? See [Developing with tvOS](/guide/tvos) for the additional setup.
 
 <!-- TODO: provide alternative path via StackBlitz and tutorials -->

@@ -5,7 +5,7 @@ contributors:
   - NathanWalker
 ---
 
-The App_Resources folder contains platform-specific resources of the application (icons, configuration files, native code, etc.). An application that supports both Android and iOS would therefore contain a subfolder for each platform.
+The App_Resources folder contains platform-specific resources of the application (icons, configuration files, native code, etc.). An application that supports both Android and iOS would therefore contain a subfolder for each platform. Apps that target Apple TV also have a `tvOS` subfolder, see [App_Resources for tvOS](/guide/tvos#app-resources-for-tvos).
 
 This page serves as a quick reference to understand how most settings in App_Resources affect the behavior and the look of a NativeScript app.
 

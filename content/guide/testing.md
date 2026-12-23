@@ -291,6 +291,12 @@ To execute your test suite in CI make sure to add `--justlaunch`. This parameter
 ns test ios --emulator --justlaunch
 ```
 
+To execute your test suite in the tvOS Simulator, use the Vitest runner. Karma does not support tvOS, see [Unit testing on tvOS](/guide/tvos#unit-testing).
+
+```bash
+ns test tvos --emulator
+```
+
 Each execution of `ns test` consists of the following steps, performed automatically.
 
 1. The CLI starts a Karma server on the development machine.

@@ -1,6 +1,6 @@
 # NativeScript AI Agent Context
 
-This document provides comprehensive context for AI coding assistants to help build high-quality NativeScript applications. NativeScript is a framework for building truly native apps for iOS, Android, visionOS, etc. using JavaScript, TypeScript, or any framework that transpiles to JavaScript.
+This document provides comprehensive context for AI coding assistants to help build high-quality NativeScript applications. NativeScript is a framework for building truly native apps for iOS, Android, tvOS, visionOS, etc. using JavaScript, TypeScript, or any framework that transpiles to JavaScript.
 
 ## Project Overview
 
@@ -244,14 +244,18 @@ export class ViewModel extends Observable {
 Various conditional helpers are provided by @nativescript/core in addition to global macros provided by all NativeScript bundlers (webpack, vite, etc.):
 
 ```typescript
-import { isAndroid, isIOS, isVisionOS } from '@nativescript/core'
+import { isAndroid, isIOS, isTvOS, isVisionOS } from '@nativescript/core'
 
 if (isAndroid) {
   // Android-specific code
 }
 
 if (isIOS) {
-  // iOS-specific code
+  // iOS-specific code (also true on tvOS and visionOS)
+}
+
+if (isTvOS) {
+  // tvOS-specific code (Apple TV)
 }
 
 if (isVisionOS) {
@@ -271,8 +275,12 @@ if (__VISIONOS__) {
   // Only compiled for visionOS
 }
 
+if (__TVOS__) {
+  // Only compiled for tvOS
+}
+
 if (__APPLE__) {
-  // Compiled for either iOS and visionOS
+  // Compiled for iOS, tvOS and visionOS
 }
 
 if (__DEV__) {
@@ -284,7 +292,8 @@ if (__DEV__) {
 
 Use platform suffixes for completely different implementations:
 - `my-component.android.ts` - Android only
-- `my-component.ios.ts` - iOS only
+- `my-component.ios.ts` - iOS, plus tvOS and visionOS when they have no file of their own
+- `my-component.tvos.ts` - tvOS only
 
 Or use conditionals within same file for shared logic with platform differences.
 
@@ -521,6 +530,7 @@ ns create myApp --template @nativescript/template-blank
 # Run on device/emulator
 ns run android
 ns run ios
+ns run tvos
 
 # Debug on device/emulator
 ns debug android
@@ -533,6 +543,7 @@ ns debug ios --no-hmr
 # Build release
 ns build android --release
 ns build ios --release
+ns build tvos --release
 
 # Clean project (run after App_Resources changes)
 ns clean
