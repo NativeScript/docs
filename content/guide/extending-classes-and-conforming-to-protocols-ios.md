@@ -351,7 +351,7 @@ const delegate = new TextFieldDelegateImpl({ owner: new WeakRef(this) })
 
 ## Things to know
 
-- **The Objective-C hierarchy mirrors the JS one.** If `B extends A extends UIView`, `B` is a subclass of `A` natively too. See [Class hierarchies](/guide/subclassing/#class-hierarchies).
+- **Avoid extending your own native subclasses.** If `B extends A extends UIView`, `B` is a subclass of `A` natively too, but this is supported on a best-effort basis only. See [Class hierarchies](/guide/subclassing/#class-hierarchies).
 - **Class clusters behave like Objective-C.** A subclass of `NSArray`, `NSString` or another class cluster is a real subclass, with the restrictions Objective-C puts on one.
 - **No `#private` fields in [canary mode](/guide/object-lifetime#canary-mode).** Use ordinary properties, or a `WeakMap` keyed by the instance.
 - **Classes defined in a worker get a suffixed name** (`MyView_2`), and `eager` is ignored there. Native code can't look them up by their unsuffixed name.
@@ -359,6 +359,7 @@ const delegate = new TextFieldDelegateImpl({ owner: new WeakRef(this) })
 
 ## Limitations
 
+- You should not extend an already extended class. It works on a best-effort basis only, and that support may be dropped in a future version. See [Class hierarchies](/guide/subclassing/#class-hierarchies).
 - You can't override static methods or properties
 - You can't expose static methods or properties
 

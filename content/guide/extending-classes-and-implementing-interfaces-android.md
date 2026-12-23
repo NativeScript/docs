@@ -331,7 +331,7 @@ The `bundle.js` and `vendor.js` files are not loaded early enough in the applica
 With `@nativescript/vite`, list the file in the [`NS_APP_COMPONENTS`](/configuration/vite) environment variable instead. Under HMR, Vite still builds a listed `Application` into the APK, so the class is prebuilt. It recognizes the file by a class that extends `android.app.Application` or `androidx.multidex.MultiDexApplication` directly.
 
 ::: warning Note
-This approach will not work if `application.android.ts` requires external modules, such as npm packages or other files of your app.
+This approach will not work if `application.android.ts` requires external modules, such as npm packages or other files of your app. Built-in `ns:` modules such as `ns:interop` are provided by the runtime, so you can import them.
 :::
 
 <!-- TODO: add Preview -->
@@ -684,7 +684,7 @@ nativeView.setOnClickListener(new ClickListener({ owner }))
 
 Android needs a Java class for every JS class that extends a Java type. The static binding generator builds them into the APK at build time when it can read the class from the bundle: the base is a Java type it can name, and the options are literals. When it finds a class it can't prebuild, the build warns and gives the reason, in `runSbg: Warning: ...` lines.
 
-A class that isn't prebuilt still works: the runtime generates its Java class the first time the class is used, or when the decorator runs if the class is `eager`. A class that extends another ES class is always generated at runtime; extending an ES class is supported on a best-effort basis only.
+A class that isn't prebuilt still works: the runtime generates its Java class the first time the class is used, or when the decorator runs if the class is `eager`. A class that extends another ES class is always generated at runtime; extending an ES class is supported on a best-effort basis only, and that support may be dropped in a future version.
 
 To see which classes the runtime had to generate, set `warnRuntimeGeneratedClasses` in `nativescript.config.ts`. A debug build then logs each one, once, with its call site:
 

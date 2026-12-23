@@ -21,19 +21,13 @@ const customClassInstance = new CustomClass()
 
 Importing `NativeClass` is what tells the bundler to leave the file's native classes alone. A file that uses the global `@NativeClass` without the import gets the legacy ES5 rewrite, which also drops the decorator's options, so `name`, `eager`, `ios` and `android` are ignored there. The global form is deprecated.
 
-## Decorate every level
+## Decorate every native subclass
 
-Put the decorator on every native subclass, including each level of a hierarchy. Tooling finds native subclasses by it: on Android, the static binding generator can't prebuild an undecorated class, so the runtime has to generate it on the device.
+Put the decorator on every class that extends a native class. Tooling finds native subclasses by it: on Android, the static binding generator can't prebuild an undecorated class, so the runtime has to generate it on the device.
 
-```ts
-import { NativeClass } from 'ns:interop'
+## Extend native classes directly
 
-@NativeClass()
-class BaseView extends UIView {}
-
-@NativeClass()
-class FancyView extends BaseView {}
-```
+Extending a class that already extends a native class works on a best-effort basis only, and that support may be dropped in a future version. Extend the native class directly, and share code between your classes some other way, such as helper functions. If you do extend one of your own native subclasses, decorate each level. See [Class hierarchies](/guide/subclassing/#class-hierarchies).
 
 ## Use the constructor, not factories
 

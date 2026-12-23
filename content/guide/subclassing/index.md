@@ -156,9 +156,12 @@ class MyButton extends android.widget.Button {
 
 ## Class hierarchies
 
-On iOS the Objective-C hierarchy mirrors the JS one: if `B extends A extends UIView`, `B` is a subclass of `A` natively too, and `[b isKindOfClass:A]` is true. An ES class can also extend a legacy `.extend()` class.
+Extend native classes directly. Extending a class that already extends a native class (`B extends A extends UIView`, where `A` is your own class) is supported on a best-effort basis only, on both platforms, and that support may be dropped in a future version.
 
-On Android, the Java class of an ES class that extends another ES class extends that class's Java class. This is supported on a best-effort basis only: the static binding generator doesn't prebuild such classes, so they are always generated at runtime.
+Where it works:
+
+- On iOS, the Objective-C hierarchy mirrors the JS one: `B` is a subclass of `A` natively too, and `[b isKindOfClass:A]` is true. An ES class can also extend a legacy `.extend()` class.
+- On Android, the Java class of `B` extends the Java class of `A`. The static binding generator doesn't prebuild such classes, so they are always generated at runtime.
 
 ## Things to know
 

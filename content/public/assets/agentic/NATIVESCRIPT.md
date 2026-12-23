@@ -166,7 +166,8 @@ Since NativeScript 9.2, a class that extends a native class is a real ES class. 
 
 ### Rules
 
-- Import `NativeClass` from `'ns:interop'` in every file that declares a native subclass, and decorate every level of a hierarchy.
+- Import `NativeClass` from `'ns:interop'` in every file that declares a native subclass, and decorate every native subclass.
+- Extend native classes directly. Extending a class that already extends a native class is best-effort only and may be dropped.
 - The constructor runs for every instance, including ones native code creates. It takes a single options object: `constructor(options: Args<{ owner: Owner }>)`, then `super(options)`. `options[initializer.native]` is set when native code created the instance (your own options are absent then).
 - Don't write static `initWithOwner` factories, `init` or other initializer overrides, or `return global.__native(this)`. Use the constructor.
 - Call base methods with `super.method()`.
