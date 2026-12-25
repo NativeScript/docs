@@ -46,7 +46,7 @@ import { Component, inject } from '@angular/core'
 import {
   NativeDialog,
   NATIVE_DIALOG_DATA,
-  DialogRef,
+  NativeDialogRef,
 } from '@nativescript/angular'
 
 @Component({
@@ -70,7 +70,7 @@ export class MyComponent {
   template: `<Label [text]="data?.name"></Label>`,
 })
 export class ModalComponent {
-  dialogRef = inject(DialogRef)
+  dialogRef = inject(NativeDialogRef)
   data = inject(NATIVE_DIALOG_DATA) as { name?: string }
 
   constructor() {
@@ -247,11 +247,11 @@ export function onCloseModal(args: EventData) {
 
 ```ts
 import { Component, inject } from '@angular/core'
-import { DialogRef } from '@nativescript/angular'
+import { NativeDialogRef } from '@nativescript/angular'
 
 @Component({})
 export class ModalComponent {
-  dialogRef = inject(DialogRef)
+  dialogRef = inject(NativeDialogRef)
 
   close() {
     this.dialogRef.close()
@@ -487,11 +487,11 @@ ref.afterClosed().subscribe((data) => {
 
 ```ts
 import { Component, inject } from '@angular/core'
-import { DialogRef } from '@nativescript/angular'
+import { NativeDialogRef } from '@nativescript/angular'
 
 @Component({})
 export class ModalComponent {
-  dialogRef = inject(DialogRef)
+  dialogRef = inject(NativeDialogRef)
 
   closeWithData() {
     this.dialogRef.close('Hello!')
