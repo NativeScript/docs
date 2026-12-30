@@ -8,6 +8,10 @@ contributors:
 
 `<Switch>` is a UI component that lets users toggle between two states.
 
+::: info Note
+This component is not available on Apple TV, see [Designing for the TV](/guide/tvos#designing-for-the-tv).
+:::
+
 <DeviceFrame type="ios">
 <img src="../assets/images/screenshots/ios/Switch.png"/>
 </DeviceFrame>

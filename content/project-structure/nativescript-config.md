@@ -15,18 +15,19 @@ You can author the config file as plain `.js` file as well, however we recommend
 By default a config looks somewhat like the following
 
 ```ts
-import { NativeScriptConfig } from '@nativescript/core'
+import { defineConfig } from 'nativescript'
 
-export default {
+export default defineConfig({
   id: 'org.nativescript.app',
   appPath: 'app',
   appResourcesPath: 'App_Resources',
-  android: {
+  runtimeOptions: {
     v8Flags: '--expose_gc',
-    markingMode: 'none',
   },
-} as NativeScriptConfig
+})
 ```
+
+`defineConfig` needs the NativeScript 9.2 CLI. It also takes a function, to vary the config by command, platform or build type. A plain exported object still works. See [defineConfig](/configuration/nativescript#defineconfig).
 
 ::: tip Read More
 

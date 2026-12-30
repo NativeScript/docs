@@ -43,7 +43,14 @@ export default defineConfig({
       {
         async: 'true',
         src: 'https://vueschool.io/banner.js?affiliate=NSCRIPT&type=top',
-      }  
+      }
+    ],
+    // The banner is fixed at z-index 99999 and covers DocSearch's input when
+    // the modal goes full-screen (DocSearch's 768px breakpoint).
+    [
+      'style',
+      {},
+      '@media (max-width:768px){body.DocSearch--active #bb-banner-container{display:none!important}}',
     ],
   ],
   ignoreDeadLinks: true,
@@ -59,7 +66,7 @@ export default defineConfig({
         domain: 'https://docs.nativescript.org',
         title: 'NativeScript',
         description:
-          'NativeScript empowers you to access native platform APIs from JavaScript directly. Develop iOS, Android and visionOS apps with TypeScript, Angular, Vue, React, Svelte or Solid.',
+          'NativeScript empowers you to access native platform APIs from JavaScript directly. Develop iOS, Android, tvOS and visionOS apps with TypeScript, Angular, Vue, React, Svelte or Solid.',
         // also emit /index.md for the home page (default skips it)
         excludeIndexPage: false,
       }),

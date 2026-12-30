@@ -38,16 +38,17 @@ Create the following implementation in `index.ios.ts`, extending the default `Li
 ```typescript
 import { ListPicker } from '@nativescript/core'
 import { selectedIndexProperty } from '@nativescript/core/ui/list-picker/list-picker-common'
+import { NativeClass, initializer, type Args } from 'ns:interop'
 
 export class CustomListPicker extends ListPicker {
   private _delegate: ListPickerDelegateImpl
   private _dataSource: ListPickerDataSource
 
   initNativeView() {
-    this._delegate = ListPickerDelegateImpl.initWithOwner(new WeakRef(this))
+    this._delegate = new ListPickerDelegateImpl({ owner: new WeakRef(this) })
     this.nativeViewProtected.delegate = this._delegate
 
-    this._dataSource = ListPickerDataSource.initWithOwner(new WeakRef(this))
+    this._dataSource = new ListPickerDataSource({ owner: new WeakRef(this) })
     this.nativeViewProtected.dataSource = this._dataSource
   }
 
@@ -71,15 +72,15 @@ export class CustomListPicker extends ListPicker {
   }
 }
 
-@NativeClass
+@NativeClass({ ios: { protocols: [UIPickerViewDelegate] } })
 class ListPickerDelegateImpl extends NSObject implements UIPickerViewDelegate {
-  static ObjCProtocols = [UIPickerViewDelegate]
-  private _owner: WeakRef<ListPicker>
+  private _owner?: WeakRef<ListPicker>
 
-  static initWithOwner(owner: WeakRef<ListPicker>): ListPickerDelegateImpl {
-    const delegate = <ListPickerDelegateImpl>ListPickerDelegateImpl.new()
-    delegate._owner = owner
-    return delegate
+  constructor(options: Args<{ owner: WeakRef<ListPicker> }>) {
+    super(options)
+    if (!options[initializer.native]) {
+      this._owner = options.owner
+    }
   }
 
   pickerViewViewForRowForComponentReusingView(
@@ -106,15 +107,15 @@ class ListPickerDelegateImpl extends NSObject implements UIPickerViewDelegate {
   }
 }
 
-@NativeClass
+@NativeClass({ ios: { protocols: [UIPickerViewDataSource] } })
 class ListPickerDataSource extends NSObject implements UIPickerViewDataSource {
-  static ObjCProtocols = [UIPickerViewDataSource]
-  private _owner: WeakRef<ListPicker>
+  private _owner?: WeakRef<ListPicker>
 
-  static initWithOwner(owner: WeakRef<ListPicker>): ListPickerDataSource {
-    const dataSource = <ListPickerDataSource>ListPickerDataSource.new()
-    dataSource._owner = owner
-    return dataSource
+  constructor(options: Args<{ owner: WeakRef<ListPicker> }>) {
+    super(options)
+    if (!options[initializer.native]) {
+      this._owner = options.owner
+    }
   }
 
   numberOfComponentsInPickerView(): number {
@@ -127,6 +128,8 @@ class ListPickerDataSource extends NSObject implements UIPickerViewDataSource {
   }
 }
 ```
+
+The delegate and data source hold their owner through a `WeakRef`, so they don't keep the `ListPicker` alive. See [Conforming to Objective-C/Swift protocols](/guide/extending-classes-and-conforming-to-protocols-ios#conforming-to-objective-c-swift-protocols) for how these classes are declared.
 
 In this code, the font size is customized in the delegate's `pickerViewViewForRowForComponentReusingView` method:
 

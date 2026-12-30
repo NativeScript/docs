@@ -18,6 +18,12 @@ Select the guide relevant to your development machine and follow the steps caref
 | macOS            | :white_check_mark: [Setup Guide](/setup/macos)   | :white_check_mark: [Setup Guide](/setup/macos#setting-up-macos-for-ios) |
 | Linux            | :white_check_mark: [Setup Guide](/setup/linux)   | :x: Unsupported                                                         |
 
+:::tip Developing for Apple TV
+
+Set up macOS for iOS first, then follow [Developing with tvOS](/guide/tvos) to install the tvOS platform and simulator.
+
+:::
+
 :::warning A note about iOS on unsupported systems
 
 A Mac is required to build projects that use native iOS code. Simpler apps can be tested using [NativeScript Preview](https://preview.nativescript.org).

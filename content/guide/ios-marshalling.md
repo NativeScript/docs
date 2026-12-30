@@ -122,8 +122,10 @@ For an example of how to extend an Objective-C/Swift class, have a look at [Exte
 The below code shows how to convert a JavaScript array to a `CGFloat` array to pass it to an Objective-C method expecting `CGFloat` as an argument:
 
 ```js
-const CGFloatArray =
-  interop.sizeof(interop.types.id) == 4 ? Float32Array : Float64Array
+import { sizeof } from 'ns:interop'
+import { types as objcTypes } from 'ns:interop/ios'
+
+const CGFloatArray = sizeof(objcTypes.id) == 4 ? Float32Array : Float64Array
 const jsArray = [4.5, 0, 1e-5, -1242e10, -4.5, 34, -34, -1e-6]
 
 FloatArraySample.dumpFloats(CGFloatArray.from(jsArray), jsArray.length)
@@ -145,7 +147,7 @@ FloatArraySample.dumpFloats(CGFloatArray.from(jsArray), jsArray.length)
 ```
 
 ::: warning Note
-Keep in mind that `CGFloat` is architecture dependent. On 32-bit devices, we need to use `Float32Array` and `Float64Array` -- on 64-bit ones. A straightforward way to verify the device/emulator architecture is to check the pointer size via `interop.sizeof(interop.types.id)`. The return value for the pointer size will be 4 bytes for 32-bit architectures and 8 bytes - for 64-bit ones. For further info, check out [CGFloat's documentation](https://developer.apple.com/documentation/coregraphics/cgfloat).
+Keep in mind that `CGFloat` is architecture dependent. On 32-bit devices, we need to use `Float32Array` and `Float64Array` -- on 64-bit ones. A straightforward way to verify the device/emulator architecture is to check the pointer size via `sizeof(objcTypes.id)`, with `sizeof` from `ns:interop` and the Objective-C `types` from `ns:interop/ios`. The return value for the pointer size will be 4 bytes for 32-bit architectures and 8 bytes - for 64-bit ones. For further info, check out [CGFloat's documentation](https://developer.apple.com/documentation/coregraphics/cgfloat).
 :::
 
 ## Primitive Exceptions
@@ -311,7 +313,9 @@ console.log(fileManager.contentsOfDirectoryAtPathError(bundlePath, null))
 If we want to check the error using out parameters:
 
 ```js
-const errorRef = new interop.Reference()
+import { Reference } from 'ns:interop'
+
+const errorRef = new Reference()
 fileManager.contentsOfDirectoryAtPathError('/not-existing-path', errorRef)
 console.log(errorRef.value) // NSError: "The folder '/not-existing-path' doesn't exist."
 ```
@@ -332,7 +336,7 @@ When overriding a method having **NSError ** out parameter in the end** any thro
 
 ### Pointer Types
 
-Languages in the C family, including iOS SDK, utilize the concept of a pointer data type. Pointers are values that represent the memory location of another value. However, JavaScript, unlike C-based languages, does not have native support for pointers. To bridge this gap, NativeScript introduces the Reference object. References are special objects designed to enable JavaScript to handle and interact with pointer values. They provide a mechanism for JavaScript to reason about and access memory locations. To illustrate, consider the following example:
+Languages in the C family, including iOS SDK, utilize the concept of a pointer data type. Pointers are values that represent the memory location of another value. However, JavaScript, unlike C-based languages, does not have native support for pointers. To bridge this gap, NativeScript introduces the `Reference` object, exported by [`ns:interop`](/guide/native-modules#ns-interop). References are special objects designed to enable JavaScript to handle and interact with pointer values. They provide a mechanism for JavaScript to reason about and access memory locations. To illustrate, consider the following example:
 
 ```objc
 NSFileManager *fileManager = [NSFileManager defaultManager];
@@ -346,8 +350,10 @@ if (isDirectory) {
 This code snippet invokes the Objective C `fileExistsAtPath:isDirectory:` selector method of the NSFileManager class. The method takes an NSString as its first argument and a pointer to a boolean value as its second argument. When executed, the method updates the boolean value directly using the provided pointer, allowing the `isDirectory` variable to be modified. The code can be expressed via NativeScript in the following manner:
 
 ```js
+import { Reference } from 'ns:interop'
+
 const fileManager = NSFileManager.defaultManager
-const isDirectory = new interop.Reference()
+const isDirectory = new Reference()
 const exists = fileManager.fileExistsAtPathIsDirectory('/var/log', isDirectory)
 if (isDirectory.value) {
   console.log('The path is actually a directory')

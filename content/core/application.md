@@ -114,8 +114,8 @@ Application.on('orientationChanged', (args: ApplicationEventData) => {
 - `resume`
 - `exit`
 - `lowMemory`
-- `uncaughtError`
-- `discardedError`
+- `uncaughtError` (prefer the [`error` event on `globalThis`](/guide/error-handling#listening-for-uncaught-errors))
+- `discardedError` (deprecated with `discardUncaughtJsExceptions`)
 - `orientationChanged`
 - `systemAppearanceChanged`
 - `fontScaleChanged`
@@ -343,38 +343,43 @@ This property gives the key [window](https://developer.apple.com/documentation/u
 ### delegate(iOS lifecycles events)
 
 ```js
-const MyDelegate = (function (_super) {
-  __extends(MyDelegate, _super)
-  function MyDelegate() {
-    _super.apply(this, arguments)
-  }
-  MyDelegate.prototype.applicationDidFinishLaunchingWithOptions = function (
-    application,
-    launchOptions,
-  ) {
-    console.log('applicationWillFinishLaunchingWithOptions: ' + launchOptions)
-    return true
-  }
-  MyDelegate.prototype.applicationDidBecomeActive = function (application) {
-    console.log('applicationDidBecomeActive: ' + application)
-  }
-  MyDelegate.ObjCProtocols = [UIApplicationDelegate]
-  return MyDelegate
-})(UIResponder)
+import { Application } from '@nativescript/core'
+import { NativeClass } from 'ns:interop'
+
+const MyDelegate = NativeClass({
+  name: 'MyDelegate',
+  ios: { protocols: [UIApplicationDelegate] },
+})(
+  class MyDelegate extends UIResponder {
+    applicationDidFinishLaunchingWithOptions(application, launchOptions) {
+      console.log('applicationDidFinishLaunchingWithOptions: ' + launchOptions)
+
+      return true
+    }
+
+    applicationDidBecomeActive(application) {
+      console.log('applicationDidBecomeActive: ' + application)
+    }
+  },
+)
 
 Application.ios.delegate = MyDelegate
 ```
 
 ```ts
-@NativeClass()
-class MyDelegate extends UIResponder implements UIApplicationDelegate {
-  public static ObjCProtocols = [UIApplicationDelegate]
+import { Application } from '@nativescript/core'
+import { NativeClass } from 'ns:interop'
 
+@NativeClass({
+  name: 'MyDelegate',
+  ios: { protocols: [UIApplicationDelegate] },
+})
+class MyDelegate extends UIResponder implements UIApplicationDelegate {
   applicationDidFinishLaunchingWithOptions(
     application: UIApplication,
     launchOptions: NSDictionary<string, any>,
   ): boolean {
-    console.log('applicationWillFinishLaunchingWithOptions: ' + launchOptions)
+    console.log('applicationDidFinishLaunchingWithOptions: ' + launchOptions)
 
     return true
   }
@@ -383,6 +388,7 @@ class MyDelegate extends UIResponder implements UIApplicationDelegate {
     console.log('applicationDidBecomeActive: ' + application)
   }
 }
+
 Application.ios.delegate = MyDelegate
 ```
 

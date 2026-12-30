@@ -10,6 +10,10 @@ contributors:
 
 See also: [HtmlView](/ui/html-view).
 
+::: info Note
+This component is not available on Apple TV, see [Designing for the TV](/guide/tvos#designing-for-the-tv).
+:::
+
 <DeviceFrame type="ios">
 <img src="../assets/images/screenshots/ios/WebView.png"/>
 </DeviceFrame>

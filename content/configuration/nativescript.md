@@ -16,17 +16,97 @@ You can author the config file as plain `.js` file as well. We recommend stickin
 By default a config looks somewhat like the following
 
 ```ts
-import { NativeScriptConfig } from '@nativescript/core'
+import { defineConfig } from 'nativescript'
 
-export default {
+export default defineConfig({
   id: 'org.nativescript.app',
   appPath: 'app',
   appResourcesPath: 'App_Resources',
-  android: {
+  runtimeOptions: {
     v8Flags: '--expose_gc',
-    markingMode: 'none',
   },
-} as NativeScriptConfig
+})
+```
+
+## defineConfig
+
+::: tip
+`defineConfig` and `mergeConfig` are available in `nativescript@9.2.0` or newer.
+:::
+
+The `nativescript` package (the CLI) exports `defineConfig`, which gives your config its types. Pass it an object:
+
+```ts
+import { defineConfig } from 'nativescript'
+
+export default defineConfig({
+  id: 'org.nativescript.app',
+  appPath: 'src',
+})
+```
+
+Or pass a function, which is called with what the config is being read for:
+
+```ts
+import { defineConfig } from 'nativescript'
+
+export default defineConfig(({ command, platform, release, test, env }) => ({
+  id: env.staging ? 'org.nativescript.app.staging' : 'org.nativescript.app',
+  appPath: 'src',
+}))
+```
+
+| Argument   | Description                                    |
+| ---------- | ---------------------------------------------- |
+| `command`  | The `ns` command being run                     |
+| `platform` | The platform being built. Can be `undefined`   |
+| `release`  | Whether this is a release build                |
+| `test`     | Whether this is a test build                   |
+| `env`      | The `--env.*` flags, for example `env.staging` |
+
+`platform` is `undefined` for commands that don't target a single platform, such as `ns clean`, or `ns run` for every platform. Only [`runtimeOptions`](#runtime-options-reference) is always evaluated for a specific platform, so that's the one place to branch on `platform`. Put other per-platform values under [`ios`](#ios-configuration-reference) and [`android`](#android-configuration-reference). To see the config a platform gets, run `ns config --platform android`.
+
+`@nativescript/webpack` and `@nativescript/vite` read the config through the CLI, so the function gets the same arguments with either bundler, `--env.*` flags included.
+
+A plain exported object, without `defineConfig`, still works as before.
+
+### Requirements
+
+`defineConfig` needs the 9.2 CLI, and the config imports it from the `nativescript` package, so add `nativescript` to the project's `devDependencies`. `ns update` does that for you, and offers to rewrite a plain config to `defineConfig`. It asks before changing the file.
+
+An older global `ns` fails with `defineConfig is not a function`. A 9.1 global CLI hands over to the project's own CLI once your dependencies are installed; a 9.0 one never does, so update it.
+
+`ns config set` still edits a `defineConfig({ ... })` config. When you pass `defineConfig` a function, `ns config set` can't edit it and tells you to change the value yourself.
+
+### mergeConfig
+
+`mergeConfig` deep-merges two configs. A plugin can export part of a config, and you decide whether to merge it into yours:
+
+```ts
+import { defineConfig, mergeConfig } from 'nativescript'
+import { pluginConfig } from 'some-plugin/config'
+
+export default defineConfig((args) =>
+  mergeConfig(
+    { id: 'org.nativescript.app', appPath: 'src' },
+    pluginConfig(args),
+  ),
+)
+```
+
+### Typing your own keys
+
+The config types are interfaces, so a plugin or runtime can declare the keys it reads:
+
+```ts
+declare module 'nativescript' {
+  interface NativeScriptConfig {
+    myPlugin?: { apiKey?: string }
+  }
+  interface RuntimeOptions {
+    myRuntimeFlag?: boolean
+  }
+}
 ```
 
 ## Configuration Reference
@@ -93,7 +173,27 @@ overridePods: string = ""
 TODO: document or remove?
 -->
 
+### bundler
+
+```ts
+bundler: 'webpack' | 'rspack' | 'vite'
+```
+
+Sets the bundler to use. Defaults to `webpack`. See [Vite](./vite) and [webpack](./webpack).
+
+### bundlerConfigPath
+
+```ts
+bundlerConfigPath: string = 'vite.config.mts'
+```
+
+Specifies the bundler config location, such as `vite.config.mts` or `webpack.config.js`. The default is `webpack.config.js` in the root.
+
 ### webpackConfigPath
+
+::: warning Deprecated
+Use [bundlerConfigPath](#bundlerconfigpath) instead.
+:::
 
 ```ts
 webpackConfigPath: string = 'custom-webpack.config.js'
@@ -115,7 +215,7 @@ Specifies the name of the project. The default is the basename of the project di
 profiling: 'counters' | 'timeline' | 'lifecycle' = "timeline"
 ```
 
-Enable profiler logs. In most cases when profiling, you would use `timeline`.
+Enable profiler logs. In most cases when profiling, you would use `timeline`. Overrides [runtimeOptions.profiling](#runtimeoptions-profiling).
 
 <!-- TODO: document profiling and link to it -->
 
@@ -127,6 +227,40 @@ cssParser: 'rework' | 'nativescript' | 'css-tree' = "css-tree"
 
 Set the default CSS parser that NativeScript will use, by default it uses `css-tree`.
 
+### nativeDependencies
+
+::: tip
+`nativeDependencies` is available in `nativescript@9.2.0` or newer.
+:::
+
+```ts
+nativeDependencies: string[] | ((dependencies: string[]) => string[])
+```
+
+The packages whose native code goes into the app, in place of the `dependencies` in the project's `package.json`. Pass a list, or a function that receives the names in `dependencies` and returns the list.
+
+An entry is a package name, resolved from the project directory upwards, or the path of a package relative to the project, such as `../../libs/my-plugin`. The dependencies of each package are still included. A package that can't be found stops the build.
+
+```ts
+import { defineConfig } from 'nativescript'
+
+export default defineConfig(({ test }) => ({
+  id: 'org.nativescript.app',
+  nativeDependencies: (dependencies) => [
+    ...dependencies,
+    '@nativescript/camera', // installed at the monorepo root
+    '../../libs/my-plugin',
+    ...(test ? ['@nativescript/unit-test-runner'] : []),
+  ],
+}))
+```
+
+The list replaces `package.json` for native code, so it must include every plugin the app needs at runtime, `@nativescript/core` among them. It doesn't install anything, and it doesn't change what the bundler puts in the app. Which plugins' bundler configs (`nativescript.webpack.js`, `nativescript.vite.mjs`) apply is a separate setting: `webpack.useDependencyConfigs()` in your webpack config, or `dependencyConfigs` in the `baseConfig` of your Vite flavor config.
+
+Without `nativeDependencies`, plugins are picked from the `dependencies` in `package.json` as before.
+
+To check what you left out, run `ns plugin scan`. It lists every installed package with native code or a bundler config, whether the app includes it, and if not, why. It changes nothing, runs no code from those packages, and takes `--json` for use in CI. For bundler configs it shows the default selection, not the one chosen in your webpack or Vite config.
+
 ### ignoredNativeDependencies
 
 ```ts
@@ -134,6 +268,14 @@ ignoredNativeDependencies: string[] = ['@nativescript/imagepicker']
 ```
 
 A list of npm package names to ignore when attaching native dependencies to the build.
+
+### runtimeOptions
+
+```ts
+runtimeOptions: Object = {}
+```
+
+Options the runtimes read at launch. See [Runtime Options Reference](#runtime-options-reference)
 
 <!-- textlint-disable -->
 
@@ -173,57 +315,322 @@ See [Hooks Configuration Reference](#hooks-configuration-reference)
 
 ### security
 
-NativeScript supports dynamic `import()` from remote URLs. This is useful during development but carries security implications in production since NativeScript code has **direct access to native platform APIs** (file system, keychain, network, camera, etc.).
+::: warning Deprecated
+Moved to [runtimeOptions.security](#runtimeoptions-security). See [Security Configuration Reference](#security-configuration-reference).
+:::
 
-| Mode           | Remote Modules        |
-| -------------- | --------------------- |
-| **Debug**      | ✅ Always allowed     |
-| **Production** | ❌ Blocked by default |
+### Other deprecated options
 
-#### Enabling Remote Modules in Production
+The top-level `showErrorDisplay` and `uncaughtErrorPolicy` moved to [runtimeOptions.showErrorDisplay](#runtimeoptions-showerrordisplay) and [runtimeOptions.uncaughtErrorPolicy](#runtimeoptions-uncaughterrorpolicy). See [Moved options](#moved-options).
 
-If you need remote ES modules in production, explicitly opt-in:
+`discardUncaughtJsExceptions` (top-level, `ios.` and `android.`) is deprecated since runtime 9.1: uncaught errors no longer crash the app by default. Remove it, or use [runtimeOptions.uncaughtErrorPolicy](#runtimeoptions-uncaughterrorpolicy).
 
-```typescript
-import { NativeScriptConfig } from '@nativescript/core'
+## Runtime Options Reference
 
-export default {
-  id: 'org.nativescript.myapp',
-  appPath: 'src',
+::: tip
+`runtimeOptions` is available in `nativescript@9.2.0` or newer.
+:::
 
-  security: {
-    allowRemoteModules: true,
+`runtimeOptions` holds the options the runtimes read at launch. The CLI writes them into the app's `package.json` for the platform being built, where that platform's runtime reads them, and leaves out the ones only the other platform's runtime reads. Keys the CLI doesn't know are written to the top level of that file. Keys only the CLI and the bundlers read, such as `appPath`, `bundler`, `hooks` and `cli`, are not written there.
+
+Options marked iOS or Android are read by that platform's runtime only. To give platforms different values, pass [defineConfig](#defineconfig) a function and branch on `platform`:
+
+```ts
+import { defineConfig } from 'nativescript'
+
+export default defineConfig(({ platform }) => ({
+  id: 'org.nativescript.app',
+  runtimeOptions: {
+    wrapperLifetime: { mode: platform === 'ios' ? 'rooted' : 'canary' },
+    codeCache: true,
   },
-} as NativeScriptConfig
+}))
 ```
 
-#### Using an Allowlist (Recommended)
+### Moved options
 
-Restrict to specific trusted origins:
+These options used to live at the top level or under `android`. The old locations still work, but the CLI warns once per option and tells you where it moved, for example `android.codeCache -> runtimeOptions.codeCache`.
 
-```typescript
-export default {
-  // ...
-  security: {
-    allowRemoteModules: true,
-    remoteModuleAllowlist: [
-      'https://cdn.yourcompany.com/modules/',
-      'https://esm.sh/@yourorg/',
-    ],
-  },
-} as NativeScriptConfig
+| Old location                            | New location                                                                                  |
+| --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `security`                              | [runtimeOptions.security](#runtimeoptions-security)                                           |
+| `showErrorDisplay`                      | [runtimeOptions.showErrorDisplay](#runtimeoptions-showerrordisplay)                           |
+| `uncaughtErrorPolicy`                   | [runtimeOptions.uncaughtErrorPolicy](#runtimeoptions-uncaughterrorpolicy)                     |
+| `android.v8Flags`                       | [runtimeOptions.v8Flags](#runtimeoptions-v8flags)                                             |
+| `android.codeCache`                     | [runtimeOptions.codeCache](#runtimeoptions-codecache)                                         |
+| `android.profilerOutputDir`             | [runtimeOptions.profilerOutputDir](#runtimeoptions-profileroutputdir)                         |
+| `android.gcThrottleTime`                | [runtimeOptions.gcThrottleTime](#runtimeoptions-gcthrottletime)                               |
+| `android.memoryCheckInterval`           | [runtimeOptions.memoryCheckInterval](#runtimeoptions-memorycheckinterval)                     |
+| `android.freeMemoryRatio`               | [runtimeOptions.freeMemoryRatio](#runtimeoptions-freememoryratio)                             |
+| `android.handleTimeZoneChanges`         | [runtimeOptions.handleTimeZoneChanges](#runtimeoptions-handletimezonechanges)                 |
+| `android.maxLogcatObjectSize`           | [runtimeOptions.maxLogcatObjectSize](#runtimeoptions-maxlogcatobjectsize)                     |
+| `android.forceLog`                      | [runtimeOptions.forceLog](#runtimeoptions-forcelog)                                           |
+| `android.enableLineBreakpoints`         | [runtimeOptions.enableLineBreakpoints](#runtimeoptions-enablelinebreakpoints)                 |
+| `android.enableMultithreadedJavascript` | [runtimeOptions.enableMultithreadedJavascript](#runtimeoptions-enablemultithreadedjavascript) |
+
+### runtimeOptions.profiling
+
+```ts
+runtimeOptions.profiling: 'counters' | 'timeline' | 'lifecycle'
 ```
 
-The allowlist uses **prefix matching** — a URL is allowed if it starts with any entry.
+Enable profiling. In most cases when profiling, you would use `timeline`. The top-level [profiling](#profiling) overrides it.
 
-#### Security Best Practices
+### runtimeOptions.uncaughtErrorPolicy
 
-- **Keep production secure by default** - Don't enable unless necessary
-- **Use narrow allowlists** - Specific paths, not broad domains
-- **Pin versions in URLs** - Use immutable, versioned URLs
-- **Never use user-controlled URLs** - Injection vulnerability risk
+```ts
+runtimeOptions.uncaughtErrorPolicy: 'report' | 'throw'
+```
 
-For comprehensive security guidance, see the [Security Guide](/guide/security).
+What the runtime does with uncaught JS errors and unhandled promise rejections after the `error` and `unhandledrejection` events on `globalThis`, when no listener called `preventDefault()`. Requires runtime 9.1+.
+
+- `'report'` (default): fire `Application.uncaughtErrorEvent`, log the error and keep the app running.
+- `'throw'`: after reporting, rethrow the error natively. The app terminates only if nothing catches it.
+
+See [Error handling](/guide/error-handling).
+
+### runtimeOptions.security
+
+```ts
+runtimeOptions.security: {
+  allowRemoteModules?: boolean
+  remoteModuleAllowlist?: string[]
+}
+```
+
+Controls remote ES module loading. See [Security Configuration Reference](#security-configuration-reference).
+
+### runtimeOptions.wrapperLifetime
+
+```ts
+runtimeOptions.wrapperLifetime: {
+  mode?: 'resurrecting' | 'canary' | 'rooted'
+  scope?: 'extended' | 'all'
+  warnings?: boolean
+  allowShadowingNativeMembers?: boolean
+  leakProbe?: boolean
+}
+```
+
+How long the JS wrappers of native objects live. See [Object Lifetime and Finding Leaks](/guide/object-lifetime).
+
+`mode`:
+
+- `'resurrecting'` (default): a wrapper whose object native code still retains is resurrected when JS drops it, keeping its JS properties.
+- `'canary'`: no resurrection. A wrapper dies with its JS references. The JS properties of wrappers in `scope` live on until the native object is deallocated, and come back on the next wrapper for it.
+- `'rooted'` (iOS only; Android falls back to `'resurrecting'`): no resurrection. A wrapper in `scope` is a strong root while native code retains its object, and weak otherwise.
+
+`scope`: which wrappers keep their JS properties in `'canary'` mode (on iOS, also which wrappers `'rooted'` applies to). `'extended'` (default) for instances of JS-extended native classes, `'all'` for every wrapper.
+
+`warnings` (iOS): warn when a resurrected wrapper lost JS state. Defaults to `true` in debug builds.
+
+`allowShadowingNativeMembers` (iOS): in debug builds, when `mode` isn't `'resurrecting'`, assigning a native instance method's name on a native object throws instead of creating an own property native code never calls. Set to `true` to allow it.
+
+`leakProbe` (iOS): enable the LeakProbe triggers. Defaults to `true` in debug builds. See [Finding leaks](/guide/object-lifetime#finding-leaks).
+
+::: warning Canary mode is experimental
+[Canary mode](/guide/object-lifetime#canary-mode) is opt-in in NativeScript 9.2, and `resurrecting` is still the default on both runtimes. We recommend trying it in development builds:
+
+```ts
+import { defineConfig } from 'nativescript'
+
+export default defineConfig({
+  id: 'org.nativescript.app',
+  runtimeOptions: {
+    wrapperLifetime: { mode: 'canary' },
+  },
+})
+```
+
+:::
+
+### runtimeOptions.moduleHttpCache
+
+```ts
+runtimeOptions.moduleHttpCache: boolean
+```
+
+Start with the HTTP module cache enabled. Defaults to `true`.
+
+### runtimeOptions.appSchemeOrigins
+
+```ts
+runtimeOptions.appSchemeOrigins: boolean
+```
+
+Give modules `app:///<path>` origins, and set `import.meta.url`, `import.meta.filename` and `import.meta.dirname` from the module's real path. Defaults to `false`: modules keep `file://` origins.
+
+### runtimeOptions.disableSourceMapURLRewrite
+
+```ts
+runtimeOptions.disableSourceMapURLRewrite: boolean
+```
+
+Leave `sourceMappingURL` comments as they are instead of rewriting them for DevTools.
+
+### runtimeOptions.showErrorDisplay
+
+```ts
+runtimeOptions.showErrorDisplay: boolean
+```
+
+iOS only. Show a visual error display when an uncaught JS exception occurs.
+
+### runtimeOptions.jit
+
+```ts
+runtimeOptions.jit: boolean
+```
+
+iOS only. Set to `false` to force the V8 interpreter (Mac Catalyst). The JIT needs the `com.apple.security.cs.allow-jit` entitlement.
+
+### runtimeOptions.heapGrowth
+
+```ts
+runtimeOptions.heapGrowth: boolean | {
+  reserveFraction?: number
+  maxOldGenerationSizeMb?: number
+}
+```
+
+iOS only. Raise the V8 heap limit as the app nears it, while the process has memory to spare. Enabled by default.
+
+- `reserveFraction`: share of the process's memory budget kept free for native memory when raising the heap limit, at least `0` and below `1`. Defaults to `0.25`.
+- `maxOldGenerationSizeMb`: upper bound in MB for a raised old generation limit. `0` means none.
+
+### runtimeOptions.enforceImportAttributes
+
+```ts
+runtimeOptions.enforceImportAttributes: boolean
+```
+
+Android only. Reject imports whose attributes don't match the module instead of warning. Defaults to `false`.
+
+### runtimeOptions.v8Flags
+
+```ts
+runtimeOptions.v8Flags: string
+```
+
+Android only. Flags passed to the V8 runtime, for example `'--expose_gc --trace=true'`. `--expose_gc` is **required**: the runtime uses it.
+
+For a list of [available v8 flags see this Gist](https://gist.github.com/cevek/ef1c9761a67d80d642f98cc75885bf31).
+
+### runtimeOptions.codeCache
+
+```ts
+runtimeOptions.codeCache: boolean
+```
+
+Android only. Enables the V8 code cache.
+
+<!-- TODO: document more about code cache in general and link to it here. -->
+
+### runtimeOptions.profilerOutputDir
+
+```ts
+runtimeOptions.profilerOutputDir: string
+```
+
+Android only. Sets the directory for profiler output files.
+
+### runtimeOptions.gcThrottleTime
+
+```ts
+runtimeOptions.gcThrottleTime: number
+```
+
+Android only. Trigger a GC periodically (in `ms`). Defaults to `0` (disabled).
+
+### runtimeOptions.memoryCheckInterval
+
+```ts
+runtimeOptions.memoryCheckInterval: number // in ms
+```
+
+Android only. Sets the frequency of the [freeMemoryRatio](#runtimeoptions-freememoryratio) check.
+
+### runtimeOptions.freeMemoryRatio
+
+```ts
+runtimeOptions.freeMemoryRatio: number
+```
+
+Android only. Fraction of memory (`0.0` to `1.0`) in use that forces a GC. Defaults to `0` (disabled).
+
+When set, it also requires [memoryCheckInterval](#runtimeoptions-memorycheckinterval) to be set.
+
+### runtimeOptions.handleTimeZoneChanges
+
+```ts
+runtimeOptions.handleTimeZoneChanges: boolean
+```
+
+Android only. Notify the app when the time zone changes. Defaults to `false`.
+
+### runtimeOptions.maxLogcatObjectSize
+
+```ts
+runtimeOptions.maxLogcatObjectSize: number
+```
+
+Android only. Sets the max length of a single logged string. Defaults to `1024`.
+
+### runtimeOptions.forceLog
+
+```ts
+runtimeOptions.forceLog: boolean
+```
+
+Android only. Enable logging in release builds. Defaults to `false`.
+
+### runtimeOptions.enableLineBreakpoints
+
+```ts
+runtimeOptions.enableLineBreakpoints: boolean
+```
+
+Android only. Used for advanced debugging.
+
+<!-- TODO: remove or document "advanced debugging" whatever that means... -->
+
+### runtimeOptions.enableMultithreadedJavascript
+
+```ts
+runtimeOptions.enableMultithreadedJavascript: boolean
+```
+
+Android only. Enable the multithreaded JavaScript engine. Defaults to `false`.
+
+### runtimeOptions.interfaceProxies
+
+```ts
+runtimeOptions.interfaceProxies: boolean
+```
+
+Android only. Implement an interface that has no class in the APK through a `java.lang.reflect.Proxy`, instead of generating a dex for it. Defaults to `false`.
+
+### runtimeOptions.warnRuntimeGeneratedClasses
+
+```ts
+runtimeOptions.warnRuntimeGeneratedClasses: boolean
+```
+
+Android only. In debuggable apps, warn for each class the runtime generates because the APK has no usable prebuilt one. Defaults to `false`.
+
+### runtimeOptions.moduleFetchConcurrency
+
+```ts
+runtimeOptions.moduleFetchConcurrency: {
+  loopback?: number
+  remote?: number
+}
+```
+
+Android only. Limits on concurrent HTTP module fetches.
+
+- `loopback`: concurrent fetches from the dev server on loopback. Up to `64`.
+- `remote`: concurrent fetches from remote hosts. Up to `64`.
 
 ## CLI Configuration Reference
 
@@ -259,6 +666,8 @@ Additional files or paths to clean when running the `ns clean` command, the path
 
 ## Android Configuration Reference
 
+The runtime options that used to live under `android` moved to [runtimeOptions](#runtime-options-reference). See [Moved options](#moved-options).
+
 ### <span>android.id</span>
 
 ```ts
@@ -271,125 +680,81 @@ See also [ios.id](#ios-id).
 
 ### android.discardUncaughtJsExceptions
 
-```ts
-android.discardUncaughtJsExceptions: boolean = true;
-```
-
-Discard any uncaught JS exceptions. This can be useful in production environments where you don't want your app to crash in case an unexpected JS exception is thrown.
+::: warning Deprecated
+Deprecated since runtime 9.1: uncaught errors no longer crash the app by default. Remove it, or use [runtimeOptions.uncaughtErrorPolicy](#runtimeoptions-uncaughterrorpolicy). See [Error handling](/guide/error-handling).
+:::
 
 ### android.v8Flags
 
-```ts
-android.v8Flags: string = "--expose_gc --trace=true";
-```
-
-Flags passed to the v8 runtime. `--expose_gc` is **required** for the runtime to function properly.
-
-For a list of [available v8 flags see this Gist](https://gist.github.com/cevek/ef1c9761a67d80d642f98cc75885bf31).
+::: warning Deprecated
+Moved to [runtimeOptions.v8Flags](#runtimeoptions-v8flags).
+:::
 
 ### android.codeCache
 
-```ts
-android.codeCache: boolean = true;
-```
+::: warning Deprecated
+Moved to [runtimeOptions.codeCache](#runtimeoptions-codecache).
+:::
 
-Enables the v8 code-cache.
-
-<!-- TODO: document more about code cache in general and link to it here. -->
-
-<!--
 ### android.profilerOutputDir
 
-```ts
-android.profilerOutputDir: string = "./profiling";
-```
-
-Sets the path where the profiler outputs data.
-
-TODO: check if this still exists/works
--->
+::: warning Deprecated
+Moved to [runtimeOptions.profilerOutputDir](#runtimeoptions-profileroutputdir).
+:::
 
 ### android.gcThrottleTime
 
-```ts
-android.gcThrottleTime: number = 20; // in ms
-```
-
-Trigger a gc periodically (in `ms`). Defaults to `0` (disabled).
+::: warning Deprecated
+Moved to [runtimeOptions.gcThrottleTime](#runtimeoptions-gcthrottletime).
+:::
 
 ### android.markingMode
 
-```ts
-android.markingMode: 'none' | 'full';
-```
-
-Sets the default gc marking mode, defaults to `none`.
-
-::: warning Deprecated value
-
-`full` has been deprecated and it's not recommended.
-
+::: warning Deprecated
+Android runtime 9.1.2+ only supports `'none'`, the default since 7.0.0-rc.5, and warns for any other value. Remove it from your config.
 :::
 
 ### android.handleTimeZoneChanges
 
-```ts
-android.handleTimeZoneChanges: boolean = true;
-```
-
-Notify the app when the timezone changes, defaults to `false`.
+::: warning Deprecated
+Moved to [runtimeOptions.handleTimeZoneChanges](#runtimeoptions-handletimezonechanges).
+:::
 
 ### android.maxLogcatObjectSize
 
-```ts
-android.maxLogcatObjectSize: number = 9999;
-```
-
-Sets the max length of a single output string. Defaults to `1024`.
+::: warning Deprecated
+Moved to [runtimeOptions.maxLogcatObjectSize](#runtimeoptions-maxlogcatobjectsize).
+:::
 
 ### android.forceLog
 
-```ts
-android.forceLog: boolean = true;
-```
-
-Enable logging in Release mode. Defaults to `false`.
+::: warning Deprecated
+Moved to [runtimeOptions.forceLog](#runtimeoptions-forcelog).
+:::
 
 ### android.memoryCheckInterval
 
-```ts
-android.memoryCheckInterval: number; // in ms
-```
-
-Sets the frequency of the `freeMemoryRatio` check.
+::: warning Deprecated
+Moved to [runtimeOptions.memoryCheckInterval](#runtimeoptions-memorycheckinterval).
+:::
 
 ### android.freeMemoryRatio
 
-```ts
-android.freeMemoryRatio: number;
-```
-
-Percentage of memory (`0.0` to `1.0`) before it forces a GC. Defaults to `0` (disabled).
-
-When set, it also requires [memoryCheckInterval](#android-memorycheckinterval) to be set.
+::: warning Deprecated
+Moved to [runtimeOptions.freeMemoryRatio](#runtimeoptions-freememoryratio).
+:::
 
 ### android.enableLineBreakpoints
 
-```ts
-android.enableLineBreakpoints: boolean;
-```
-
-Used for advanced debugging.
-
-<!-- TODO: remove or document "advanced debugging" whatever that means... -->
+::: warning Deprecated
+Moved to [runtimeOptions.enableLineBreakpoints](#runtimeoptions-enablelinebreakpoints).
+:::
 
 ### android.enableMultithreadedJavascript
 
-```ts
-android.enableMultithreadedJavascript: boolean;
-```
-
-Enable the multithreaded JavaScript engine. Defaults to `false`.
+::: warning Deprecated
+Moved to [runtimeOptions.enableMultithreadedJavascript](#runtimeoptions-enablemultithreadedjavascript).
+:::
 
 ## iOS Configuration Reference
 
@@ -405,11 +770,9 @@ See also [android.id](#android-id).
 
 ### ios.discardUncaughtJsExceptions
 
-```ts
-ios.discardUncaughtJsExceptions: boolean = true;
-```
-
-Discard any uncaught JS exceptions. This can be useful in production environments where you don't want your app to crash in case an unexpected JS exception is thrown.
+::: warning Deprecated
+Deprecated since runtime 9.1: uncaught errors no longer crash the app by default. Remove it, or use [runtimeOptions.uncaughtErrorPolicy](#runtimeoptions-uncaughterrorpolicy). See [Error handling](/guide/error-handling).
+:::
 
 ### ios.SPMPackages
 
@@ -539,7 +902,7 @@ Available hooks (prefix with `before-` or `after-`):
 
 ## Security Configuration Reference
 
-NativeScript provides security configuration options to control sensitive runtime behaviors, particularly around remote code execution via ES module imports.
+NativeScript provides security configuration options to control sensitive runtime behaviors, particularly around remote code execution via ES module imports. They go under `runtimeOptions.security`.
 
 ::: tip
 For comprehensive security guidance and best practices, see the [Security Guide](/guide/security).
@@ -548,7 +911,7 @@ For comprehensive security guidance and best practices, see the [Security Guide]
 ### security.allowRemoteModules
 
 ```ts
-security.allowRemoteModules: boolean = false;
+runtimeOptions.security.allowRemoteModules: boolean
 ```
 
 Enable remote ES module loading in production builds.
@@ -561,12 +924,14 @@ Enable remote ES module loading in production builds.
 When `false` (the default), any attempt to `import("https://...")` in production will throw an error. This is a security measure because NativeScript code has **direct access to native platform APIs** (file system, keychain, network, camera, etc.).
 
 ```ts
-export default {
+export default defineConfig({
   // ...
-  security: {
-    allowRemoteModules: true,
+  runtimeOptions: {
+    security: {
+      allowRemoteModules: true,
+    },
   },
-} as NativeScriptConfig
+})
 ```
 
 ::: warning Security Implications
@@ -576,7 +941,7 @@ Remote modules bypass App Store/Play Store code review and can access any native
 ### security.remoteModuleAllowlist
 
 ```ts
-security.remoteModuleAllowlist: string[] = [];
+runtimeOptions.security.remoteModuleAllowlist: string[]
 ```
 
 Restrict remote modules to specific URL prefixes. Only used when `allowRemoteModules` is `true`.
@@ -584,16 +949,18 @@ Restrict remote modules to specific URL prefixes. Only used when `allowRemoteMod
 The allowlist uses **prefix matching** — a URL is allowed if it starts with any entry in the list.
 
 ```ts
-export default {
+export default defineConfig({
   // ...
-  security: {
-    allowRemoteModules: true,
-    remoteModuleAllowlist: [
-      'https://cdn.yourcompany.com/modules/',
-      'https://esm.sh/@yourorg/',
-    ],
+  runtimeOptions: {
+    security: {
+      allowRemoteModules: true,
+      remoteModuleAllowlist: [
+        'https://cdn.yourcompany.com/modules/',
+        'https://esm.sh/@yourorg/',
+      ],
+    },
   },
-} as NativeScriptConfig
+})
 ```
 
 #### Allowlist Examples

@@ -87,6 +87,12 @@ Enable watching `node_modules` for changes. Useful when debugging plugins and ma
 
 Enables E2E (end-to-end) mode - this currently enables the `testID` property in `@nativescript/core`.
 
+### --env.legacyInterop
+
+Compile code written against `ns:interop` and `ns:native` for runtimes that don't provide those modules. A class decorated with `ns:interop`'s `NativeClass` becomes the global `@NativeClass` form, and `ns:native` imports read the native globals, such as `UIView` or `android.view.View`. A use with no global equivalent, such as a dynamic `import('ns:native/...')`, fails the build. See [Building for older runtimes](/guide/subclassing/#building-for-older-runtimes).
+
+Without this flag, named and namespace imports of `ns:native/<platform>/<namespace>` are still lowered by the bundler, to the module's default export with a member read where each one is used. See [Named imports are lowered by the bundler](/guide/native-modules#named-imports-are-lowered-by-the-bundler).
+
 ### Additional flags
 
 Additional env flags that are usually passed by the CLI automatically
@@ -96,7 +102,9 @@ Additional env flags that are usually passed by the CLI automatically
 - `--env.nativescriptLibPath` - path to the currently running CLI's library.
 - `--env.android` - `true` when running on android
 - `--env.ios` - `true` when running on ios
-- `--env.platform=<platform>` - for specifying the platform to use. Can be `android` or `ios`, or a custom platform in the future.
+- `--env.visionos` - `true` when running on visionOS
+- `--env.tvos` - `true` when running on tvOS
+- `--env.platform=<platform>` - for specifying the platform to use. Can be `android`, `ios`, `visionos`, `tvos`, or a custom platform in the future.
 - `--env.hmr` - `true` when building with HMR enabled
 
 ## Global "magic" variables
@@ -115,10 +123,28 @@ We define a few useful globally available variables that you can use to alter lo
     // we are running on android
   }
   ```
-- `global.isIOS`, (available as `__IOS__` too) - `true` when the platform is iOS
+- `__IOS__` - `true` when the platform is iOS. `global.isIOS` is also `true` on visionOS and tvOS.
   ```ts
-  if (global.isIOS) {
+  if (__IOS__) {
     // we are running on iOS
+  }
+  ```
+- `__VISIONOS__` (available as `global.isVisionOS` too) - `true` when the platform is visionOS
+  ```ts
+  if (__VISIONOS__) {
+    // we are running on visionOS
+  }
+  ```
+- `__TVOS__` (available as `global.isTvOS` too) - `true` when the platform is tvOS
+  ```ts
+  if (__TVOS__) {
+    // we are running on tvOS
+  }
+  ```
+- `__APPLE__` - `true` when the platform is iOS, visionOS or tvOS
+  ```ts
+  if (__APPLE__) {
+    // we are running on an Apple platform
   }
   ```
 

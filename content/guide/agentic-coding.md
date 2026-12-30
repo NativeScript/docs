@@ -256,7 +256,7 @@ If the AI generates DOM-based code instead of NativeScript:
 
 - Ensure the context file is properly loaded
 - Explicitly mention "NativeScript" in your prompts
-- Specify the target platforms (iOS/Android/visionOS)
+- Specify the target platforms (iOS/Android/tvOS/visionOS)
 
 ### Generated Code Uses Outdated APIs
 

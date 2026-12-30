@@ -58,39 +58,47 @@ This design ensures development workflows (like HMR with a dev server) work seam
 If you have a legitimate need for remote ES modules in production, you must explicitly opt-in via your `nativescript.config.ts`:
 
 ```typescript
-import { NativeScriptConfig } from '@nativescript/core'
+import { defineConfig } from 'nativescript'
 
-export default {
+export default defineConfig({
   id: 'com.example.myapp',
   appPath: 'src',
   // ... other config
 
-  security: {
-    allowRemoteModules: true,
+  runtimeOptions: {
+    security: {
+      allowRemoteModules: true,
+    },
   },
-} as NativeScriptConfig
+})
 ```
+
+::: tip Note
+Since NativeScript 9.2, `security` belongs under [`runtimeOptions`](/configuration/nativescript#runtime-options-reference). A top-level `security` still works, and the CLI warns that it moved.
+:::
 
 ### Using an Allowlist (Recommended)
 
 Rather than allowing all remote URLs, restrict to specific trusted origins using `remoteModuleAllowlist`:
 
 ```typescript
-import { NativeScriptConfig } from '@nativescript/core'
+import { defineConfig } from 'nativescript'
 
-export default {
+export default defineConfig({
   id: 'com.example.myapp',
   main: 'bundle.mjs',
 
-  security: {
-    allowRemoteModules: true,
-    remoteModuleAllowlist: [
-      'https://cdn.yourcompany.com/modules/',
-      'https://esm.sh/',
-      'https://unpkg.com/@yourorg/',
-    ],
+  runtimeOptions: {
+    security: {
+      allowRemoteModules: true,
+      remoteModuleAllowlist: [
+        'https://cdn.yourcompany.com/modules/',
+        'https://esm.sh/',
+        'https://unpkg.com/@yourorg/',
+      ],
+    },
   },
-} as NativeScriptConfig
+})
 ```
 
 The allowlist uses **prefix matching** — a URL is allowed if it starts with any entry in the list.

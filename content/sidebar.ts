@@ -124,7 +124,7 @@ export default [
         icon: 'file',
       },
       {
-        text: 'vite.config.ts',
+        text: 'vite.config.mts',
         link: '/project-structure/vite-config',
         icon: 'file',
       },
@@ -159,6 +159,10 @@ export default [
       {
         text: 'Vite Reference',
         link: '/configuration/vite',
+      },
+      {
+        text: 'Vite Framework Flavors',
+        link: '/configuration/vite-framework-flavors',
       },
       {
         text: 'Webpack Reference',
@@ -241,6 +245,15 @@ export default [
     ]
   },
   {
+    text: 'Developing with Apple TV',
+    items: [
+      {
+        text: 'Developing with tvOS',
+        link: '/guide/tvos',
+      },
+    ]
+  },
+  {
     text: 'Agentic Coding',
     items: [
       {
@@ -275,6 +288,10 @@ export default [
         ]
       },
       {
+        text: 'Native APIs as Modules',
+        link: '/guide/native-modules',
+      },
+      {
         text: 'Extending Native Classes',
         link: '/guide/subclassing/',
         items: [
@@ -287,6 +304,10 @@ export default [
             link: '/guide/extending-classes-and-conforming-to-protocols-ios',
           },
         ],
+      },
+      {
+        text: 'Object Lifetime and Leaks',
+        link: '/guide/object-lifetime',
       },
       {
         text: 'Create Custom Native Elements',

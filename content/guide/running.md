@@ -14,7 +14,10 @@ To run a project, use the `ns run` command. There's also a `ns debug` command co
 ```bash
 ns run android
 ns run ios
+ns run tvos
 ```
+
+Running on Apple TV requires the tvOS runtime in your project, see [Developing with tvOS](/guide/tvos).
 
 The `run` command runs the app on all connected devices matching the platform. You can control which devices to run on with the following flags:
 
