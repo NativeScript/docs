@@ -5,7 +5,7 @@ contributors:
   - NathanWalker
 ---
 
-The App_Resources folder contains platform-specific resources of the application (icons, configuration files, native code, etc.). An application that supports both Android and iOS would therefore contain a subfolder for each platform. Apps that target Apple TV also have a `tvOS` subfolder, see [App_Resources for tvOS](/guide/tvos#app-resources-for-tvos).
+The App_Resources folder contains platform-specific resources of the application (icons, configuration files, native code, etc.). An application that supports both Android and iOS would therefore contain a subfolder for each platform. Apps that target Apple TV also have a `tvOS` subfolder, see [App_Resources for tvOS](/guide/tvos#app-resources-for-tvos), and apps that target HarmonyOS have a `HarmonyOS` subfolder, see [HarmonyOS specific resources](#harmonyos-specific-resources).
 
 This page serves as a quick reference to understand how most settings in App_Resources affect the behavior and the look of a NativeScript app.
 
@@ -211,3 +211,83 @@ For a list of available entitlements refer to [Apple's Entitlements documentatio
 ### Adding ObjectiveC/Swift Code to an application
 
 See [Adding ObjectiveC/Swift Code to an application](/guide/native-code/ios).
+
+## HarmonyOS specific resources
+
+::: warning Experimental
+The HarmonyOS platform is experimental. See [Developing for HarmonyOS](/guide/harmonyos/).
+:::
+
+```
+App_Resources/
+├─ HarmonyOS/
+│  ├─ AppScope/
+│  │  ├─ app.json5               # version, vendor, icon and name of the app
+│  │  └─ resources/base/media/icon.png
+│  ├─ entry/src/main/
+│  │  ├─ module.json5            # device types, permissions, links
+│  │  ├─ ets/                    # optional, your own ArkTS code
+│  │  └─ resources/base/
+│  │     ├─ element/color.json   # color of the launch screen
+│  │     └─ media/icon.png       # icon in the launcher and on the launch screen
+│  ├─ signing.json5              # optional, signs the app
+│  ├─ native-api-usage.json      # optional, metadata filtering rules
+│  └─ src/, libs/, native.json, CMakeLists.txt  # optional, C/C++ code
+└─ ... more
+```
+
+If the project doesn't have an `App_Resources/HarmonyOS` folder, the CLI adds the default one the first time you prepare the app for HarmonyOS.
+
+The files in `AppScope` and `entry` are copied over the DevEco Studio project in `platforms/harmonyos`, so you can also add other files of such a project here. For all their options, see Huawei's documentation of [app.json5](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/app-configuration-file) and [module.json5](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/module-configuration-file).
+
+### HarmonyOS app version
+
+Set `versionCode` and `versionName` in `AppScope/app.json5`. Leave out `bundleName`, the CLI sets it from the app's [`id`](/configuration/nativescript#id) or [`harmonyos.id`](/configuration/nativescript#harmonyos-id).
+
+### HarmonyOS app display name
+
+The app is named after the project. To use another name, create these two files:
+
+::: code-group
+
+```json [AppScope/resources/base/element/string.json]
+{
+  "string": [{ "name": "app_name", "value": "My App" }]
+}
+```
+
+```json [entry/src/main/resources/base/element/string.json]
+{
+  "string": [{ "name": "ability_label", "value": "My App" }]
+}
+```
+
+:::
+
+`app_name` is the name in the system's settings, `ability_label` is the one in the launcher.
+
+### Permissions
+
+List the permissions your app needs in `requestPermissions` in `entry/src/main/module.json5`. The default file has `ohos.permission.INTERNET`. For example, to use `Connectivity` from `@nativescript/core`:
+
+```jsonc
+{
+  "module": {
+    // ...
+    "requestPermissions": [
+      { "name": "ohos.permission.INTERNET" },
+      { "name": "ohos.permission.GET_NETWORK_INFO" },
+    ],
+  },
+}
+```
+
+The system grants [some permissions](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/permissions-for-all) when the app is installed. For others, such as the camera, the app also has to [ask the user](/guide/harmonyos/#permissions), and the declaration needs a `reason` and a `usedScene`. See [Declaring Permissions](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/declare-permissions).
+
+### Images
+
+Images in `entry/src/main/resources/base/media/` can be used with `res://` URLs. For example, `res://logo` shows `logo.png`.
+
+### Adding native code to a HarmonyOS application
+
+See [Adding HarmonyOS native code](/guide/native-code/harmonyos).

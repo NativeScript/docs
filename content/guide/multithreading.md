@@ -360,3 +360,18 @@ There are certain limitations to keep in mind when working with workers:
 - **No object transferring**. If you are a web developer you may be familiar with the ArrayBuffer and MessagePort transferring support in browsers. Currently, in NativeScript there is no such concept as object transferring.
 - **Debugging workers is not currently possible.**
 - **No nested workers support**. We want to hear from the community if this is something we need to support.
+
+## HarmonyOS
+
+::: warning Experimental
+The HarmonyOS platform is experimental. See [Developing for HarmonyOS](/guide/harmonyos/).
+:::
+
+On HarmonyOS, JavaScript runs on the app's main thread, together with ArkTS and the UI. Each worker has its own thread, with its own ArkTS environment. It can use C APIs, and all ArkTS APIs that don't touch the UI.
+
+- Messages are copied with the structured clone algorithm, so `Map`, `Set`, `Date`, `ArrayBuffer` and typed arrays can be sent. ArkTS objects can't.
+- `host` and `on()` from `ns:arkts` belong to the main thread. In a worker, `host` is empty.
+- To update the UI, send the result to the main thread with `postMessage()`.
+- When C code calls a JavaScript callback from another thread, the call runs on the thread that created the callback, and the caller waits for it. Don't block that thread while it waits for the caller.
+- The system limits an app to 64 ArkTS environments at the same time, so terminate workers you no longer need.
+- With `@nativescript/harmonyos-jsvm`, `terminate()` can't interrupt a script that is running.

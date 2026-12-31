@@ -121,3 +121,4 @@ Emitted when an item in the SegmentedBar is tapped.
 
 - Android: [`android.widget.TabHost`](https://developer.android.com/reference/android/widget/TabHost.html)
 - iOS: [`UISegmentedControl`](https://developer.apple.com/documentation/uikit/uisegmentedcontrol)
+- HarmonyOS: [`Row`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-container-row) of [`Text`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-text) components

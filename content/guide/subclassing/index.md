@@ -30,6 +30,8 @@ This page covers the parts both platforms share. For platform-specific examples,
 - [Android: extending classes and implementing interfaces](/guide/extending-classes-and-implementing-interfaces-android)
 - [iOS: extending classes and conforming to protocols](/guide/extending-classes-and-conforming-to-protocols-ios)
 
+On HarmonyOS, a class extends an ArkTS class without `NativeClass`, see [Extending ArkTS classes](/guide/extending-classes-harmonyos).
+
 ::: info Requirements
 Native ES classes need NativeScript 9.2: the 9.2 runtimes (`@nativescript/ios`, `@nativescript/android`) and the `@nativescript/webpack` or `@nativescript/vite` releases that ship with it. Their typings are in `@nativescript/types` 9.2.1.
 :::

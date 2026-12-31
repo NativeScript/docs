@@ -133,3 +133,36 @@ if (android.os.Build.VERSION.SDK_INT >= 21) {
 ## iOS Metadata
 
 This is our own custom data format for listing the iOS APIs we are aware of and can handle. It stores the minimal required information and provides a small size and highly efficient read access. iOS supports type introspection to some extent but along with the C APIs embedded all the way in the native APIs we had to store a lot of extra information. The Metadata is pre-generated at compile time from the SDK header files and embedded in the app package (ipa).
+
+## HarmonyOS Metadata
+
+::: warning Experimental
+The HarmonyOS platform is experimental. See [Developing for HarmonyOS](/guide/harmonyos/).
+:::
+
+On HarmonyOS, metadata describes the C APIs: functions, structs, unions, enums, constants and global variables, and the library that each of them is in. As on iOS, it's generated from header files.
+
+- The metadata of the HarmonyOS SDK ships with the runtime.
+- The metadata of the app's and plugins' [C/C++ code](/guide/native-code/harmonyos#adding-c-or-c-code) is generated when the app is built.
+
+ArkTS APIs don't need metadata, the runtime reads them from the ArkTS objects themselves.
+
+The [filtering rules](#metadata-filtering) work on HarmonyOS too. Add a `native-api-usage.json` to `App_Resources/HarmonyOS`, or to the `platforms/harmonyos` folder of a plugin. The first part of a rule is the SDK module, as in the filenames of the [generated typings](/guide/native-code/generate-typings#generate-types-for-harmonyos), and the second part is the name of the API:
+
+```json
+{
+  "whitelist-plugins-usages": true,
+  "whitelist": [
+    "arkui:OH_ArkUI_GetNodeContentFromNapiValue",
+    "hilog:*",
+    "libc:getpid"
+  ],
+  "blacklist": []
+}
+```
+
+The metadata of your own C/C++ code is always included, unless a `blacklist` rule matches it.
+
+::: warning Note
+An app that uses `whitelist` or `whitelist-plugins-usages` has to whitelist `arkui:OH_ArkUI_GetNodeContentFromNapiValue`, as in this example. The runtime needs it to show the app's UI, and the app doesn't start without it.
+:::

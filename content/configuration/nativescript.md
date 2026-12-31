@@ -117,7 +117,7 @@ declare module 'nativescript' {
 id: string = 'com.mycompany.myapp'
 ```
 
-Controls the Application ID of your app, this setting can be overridden per platform via [ios.id](#ios-id) and [android.id](#android-id).
+Controls the Application ID of your app, this setting can be overridden per platform via [ios.id](#ios-id), [android.id](#android-id) and [harmonyos.id](#harmonyos-id).
 
 ### main
 
@@ -304,6 +304,14 @@ ios: Object = {}
 ```
 
 See [iOS Configuration Reference](#ios-configuration-reference)
+
+### harmonyos
+
+```ts
+harmonyos: Object = {}
+```
+
+See [HarmonyOS Configuration Reference](#harmonyos-configuration-reference)
 
 ### hooks
 
@@ -870,6 +878,22 @@ ios: {
   ],
 }
 ```
+
+## HarmonyOS Configuration Reference
+
+::: warning Experimental
+The HarmonyOS platform is experimental. See [Developing for HarmonyOS](/guide/harmonyos/).
+:::
+
+### <span>harmonyos.id</span>
+
+```ts
+harmonyos.id: string = 'com.mycompany.myapp'
+```
+
+Controls the bundle name of the app on HarmonyOS, this setting overrides the value set in [id](#id). A bundle name has 7 to 128 letters, digits and underscores, in at least 2 parts separated by dots, and starts with a letter.
+
+Other settings, such as the version, the icon and the permissions, are in [App_Resources](/project-structure/app-resources#harmonyos-specific-resources).
 
 ## Hooks Configuration Reference
 

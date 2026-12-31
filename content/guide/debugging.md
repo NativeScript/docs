@@ -41,7 +41,7 @@ console.timeEnd('myLabel')
 To start a Chrome debugging session, run your app in debug mode:
 
 ```bash
-ns debug android|ios
+ns debug android|ios|harmonyos
 ```
 
 The `ns debug` command builds and deploys the app on a connected device or emulator, in case you have multiple devices available you will need to pick one from a list, or pass in the `--device <id>` from `ns devices`.
@@ -163,3 +163,40 @@ Since NativeScript follows a standard gradle/android application structure, you 
 - [Android Studio: Layout Inspector](https://developer.android.com/studio/debug/layout-inspector)
 - [Android Studio: view Logcat logs](https://developer.android.com/studio/debug/am-logcat)
 - [Androud Studio: Debug your app](https://developer.android.com/studio/debug#startdebug)
+
+## Debugging on HarmonyOS
+
+::: warning Experimental
+The HarmonyOS platform is experimental. See [Developing for HarmonyOS](/guide/harmonyos/).
+:::
+
+### Chrome DevTools
+
+```bash
+ns debug harmonyos
+```
+
+The command builds, installs and launches the app, and connects the inspector on the device to a port on your computer. Then it prints a URL:
+
+```bash
+To start debugging, open the following URL in Chrome:
+devtools://devtools/bundled/inspector.html?ws=127.0.0.1:9229/<id>
+```
+
+Open it in Google Chrome to attach to the debugger session. The port is `9229`, or the next one that is free. Set the `NS_HARMONYOS_INSPECTOR_PORT` environment variable to use another one.
+
+`--start` and `--timeout` work as on the other platforms, `--debug-brk` isn't supported.
+
+Every debug build includes the inspector, release builds don't. It's available with the V8 (`@nativescript/harmonyos`) and Hermes runtimes, and not with QuickJS. See [JavaScript engines](/guide/harmonyos/#javascript-engines).
+
+### Console output
+
+`ns run harmonyos` and `ns debug harmonyos` show the output of `console` in your terminal. It comes from the system log (hilog), where it has the tag `NativeScript`. To read it without the CLI:
+
+```bash
+hdc shell hilog -T NativeScript
+```
+
+### Debugging native code
+
+To debug ArkTS or C/C++ code, or to profile the app, open `platforms/harmonyos` in DevEco Studio and use its debugger and profiler. Prepare the app with `ns prepare harmonyos` first, so that the project is up to date.

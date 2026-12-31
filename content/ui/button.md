@@ -121,3 +121,4 @@ See [TapGestureEventData](/api/interface/TapGestureEventData).
 
 - Android: [`android.widget.Button`](https://developer.android.com/reference/android/widget/Button.html)
 - iOS: [`UIButton`](https://developer.apple.com/documentation/uikit/uibutton)
+- HarmonyOS: [`Button`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-button)

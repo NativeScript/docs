@@ -184,3 +184,4 @@ See [LoadEventData](/api/interface/LoadEventData).
 
 - Android: [`android.webkit.WebView`](https://developer.android.com/reference/android/webkit/WebView)
 - iOS: [`WKWebView`](https://developer.apple.com/documentation/webkit/wkwebview)
+- HarmonyOS: [`Web`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-basic-components-web)

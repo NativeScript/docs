@@ -191,3 +191,4 @@ Emitted when the label text is changed. -->
 
 - Android: [`android.widget.TextView`](https://developer.android.com/reference/android/widget/TextView.html)
 - iOS: [`UILabel`](https://developer.apple.com/documentation/uikit/uilabel)
+- HarmonyOS: [`Text`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-text)

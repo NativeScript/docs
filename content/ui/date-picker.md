@@ -205,3 +205,4 @@ See [PropertyChangeData](/api/interface/PropertyChangeData).
 
 - Android: [`android.widget.DatePicker`](https://developer.android.com/reference/android/widget/DatePicker.html)
 - iOS: [`UIDatePicker`](https://developer.apple.com/documentation/uikit/uidatepicker)
+- HarmonyOS: [`DatePicker`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-datepicker), with a [`TimePicker`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-timepicker) below it when `showTime` is set

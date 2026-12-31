@@ -212,3 +212,49 @@ The above can be ignored by adding the following to your `tsconfig.json`:
 <!--  -->
 
 :::
+
+## HarmonyOS
+
+::: warning Experimental
+The HarmonyOS platform is experimental. See [Developing for HarmonyOS](/guide/harmonyos/).
+:::
+
+### DevEco Studio can't be found
+
+Install [DevEco Studio](/setup/harmonyos#installing-deveco-studio). If it isn't in its default folder, or if you use Huawei's command line tools, set the `DEVECO_HOME` environment variable.
+
+### The app can't be installed
+
+`hdc` prints an error code when a device refuses an app:
+
+| Error code                      | Cause                                                       | Solution                                                                                                         |
+| ------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `9568319`, `9568320`, `9568321` | The app isn't signed                                        | [Sign the app](/guide/harmonyos/#signing-the-app)                                                                |
+| `9568322`, `9568393`            | The signature isn't valid for this device                   | Add the device to the provisioning profile, or generate the signature in DevEco Studio with the device connected |
+| `9568289`                       | The signature doesn't allow one of the app's permissions    | Remove the permission from `module.json5`, or request it for the profile                                         |
+| `9568286`, `9568332`, `9568336` | The installed app was signed differently                    | Uninstall the app from the device. This also deletes its data                                                    |
+| `9568297`                       | The device's system is older than the app's minimum version | Update the device, or lower `compatibleSdkVersion` in the app's `build-profile.json5`                            |
+
+### The bundle name is invalid
+
+HarmonyOS allows fewer characters in an app's id than other platforms: only letters, digits, underscores and dots. Set a valid one in [`harmonyos.id`](/configuration/nativescript#harmonyos-id).
+
+### Permission denied (error 201)
+
+The API needs a permission that isn't declared, or that the user hasn't granted. See [Permissions](/project-structure/app-resources#permissions).
+
+### A C function is not defined
+
+Check that the function's header is part of your [native code](/guide/native-code/harmonyos#adding-c-or-c-code), and that the function isn't removed by [metadata filtering](/guide/metadata#harmonyos-metadata). Function-like C macros are never available.
+
+### The app doesn't start after filtering metadata
+
+Add `arkui:OH_ArkUI_GetNodeContentFromNapiValue` to the `whitelist`, see [HarmonyOS Metadata](/guide/metadata#harmonyos-metadata).
+
+### Dates and numbers are formatted in English
+
+Install `@nativescript/harmonyos-icu`, see [Languages](/guide/harmonyos/#languages).
+
+### WebAssembly is not defined
+
+`WebAssembly` needs a permission that phones don't grant, see [JavaScript engines](/guide/harmonyos/#javascript-engines).

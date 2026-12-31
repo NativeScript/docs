@@ -103,3 +103,4 @@ See [PropertyChangeData](/api/interface/PropertyChangeData).
 
 - Android: [`android.widget.SeekBar`](https://developer.android.com/reference/android/widget/SeekBar.html)
 - iOS: [`UISlider`](https://developer.apple.com/documentation/uikit/uislider)
+- HarmonyOS: [`Slider`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-slider)
