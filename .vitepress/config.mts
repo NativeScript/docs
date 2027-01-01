@@ -7,8 +7,10 @@ import pluginsSidebar from '../content/plugins/sidebar'
 import nav from './nav'
 import './clientAppEnhance';
 // import './theme/cliLanguage'
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { SiteMap } from './genSitemap.mjs'
+import { describePage } from './pageDescription'
 
 const isDev = process.env.NODE_ENV !== 'production'
 const branch = process.env.CF_PAGES_BRANCH ?? 'main'
@@ -23,20 +25,32 @@ const apiSidebar = [
 
 const sitemap = new SiteMap()
 const baseUrl = 'https://docs.nativescript.org'
+const socialImage = 'https://nativescript.org/assets/og/nativescript-social.png'
+
+/** The address a page is served at: a folder's index keeps its slash, other pages have none. */
 function toUrl(path: string) {
-  const url = new URL(
-    path.replace(/((^|\/)index)?\.md$/, '$2'),
-    baseUrl
-  ).toString()
-  // remove trailing slash
-  return url.replace(/\/$/, '')
+  return new URL(path.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, ''), baseUrl).toString()
 }
+
+/** Fragments other pages include, and placeholders: built as pages, but not for search engines. */
+const isUnlisted = (path: string) => /^(parts|public)\/|^(soon|404)\.md$/.test(path)
+
+/** In a shallow clone, as on Cloudflare Pages, git gives every page the last commit's date. */
+function isShallowClone() {
+  try {
+    return execFileSync('git', ['rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'true'
+  } catch {
+    return true
+  }
+}
+const hasPageDates = !isShallowClone()
 
 export default defineConfig({
   srcDir: './content',
   lang: 'en-US',
   title: 'NativeScript',
-  description: 'NativeScript docs',
+  description:
+    'NativeScript documentation: build native iOS, Android, visionOS and tvOS apps with TypeScript and direct access to every platform API.',
   head: [
     [
       'script',
@@ -121,14 +135,32 @@ export default defineConfig({
     pageData.frontmatter.contributors = transformContributors(
       pageData.frontmatter.contributors
     )
+    pageData.description ||=
+      describePage(
+        path.resolve(siteConfig.srcDir, pageData.filePath),
+        pageData.relativePath,
+        pageData.title
+      ) ?? ''
+  },
+  transformHead({ pageData, title, description }) {
+    if (isUnlisted(pageData.relativePath)) return [['meta', { name: 'robots', content: 'noindex' }]]
+    const url = toUrl(pageData.relativePath)
+    return [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:site_name', content: 'NativeScript Docs' }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:image', content: socialImage }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ]
   },
   transformHtml(_, id, { pageData }) {
-    if (!/[\\/]404\.html$/.test(id))
+    if (!isUnlisted(pageData.relativePath))
       sitemap.add({
-        // you might need to change this if not using clean urls mode
         url: toUrl(pageData.relativePath),
-        lastmod:
-          pageData.lastUpdated ?? pageData.frontmatter?.date ?? Date.now(),
+        lastmod: hasPageDates ? pageData.lastUpdated : undefined,
       })
   },
   async buildEnd(config) {
