@@ -121,3 +121,4 @@ See [TapGestureEventData](/api/interface/TapGestureEventData).
 
 - Android: [`android.widget.Button`](https://developer.android.com/reference/android/widget/Button.html)
 - iOS: [`UIButton`](https://developer.apple.com/documentation/uikit/uibutton)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) with a [`TextLabel`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.TextLabel.html)

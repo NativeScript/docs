@@ -15,6 +15,7 @@ To run a project, use the `ns run` command. There's also a `ns debug` command co
 ns run android
 ns run ios
 ns run tvos
+ns run tizen # experimental
 ```
 
 Running on Apple TV requires the tvOS runtime in your project, see [Developing with tvOS](/guide/tvos).
@@ -122,6 +123,37 @@ The app should install and launch on the iOS device.
 
 ::: warning Note
 Xcode network devices sometimes get disconnected or have an unreliable connection. We recommend using a wired connection to avoid these occasional issues.
+:::
+
+## Running on Samsung TVs
+
+::: warning Experimental
+The Tizen platform is experimental. See [Developing for Samsung TVs](/guide/tizen/).
+:::
+
+[Set up your environment](/setup/tizen), [add Tizen to the project](/guide/tizen/#adding-tizen-to-a-project) and run:
+
+```bash
+ns run tizen
+```
+
+The app runs on all connected TVs. To pick one, pass its id:
+
+```bash
+ns devices tizen
+ns run tizen --device <id>
+```
+
+If your TV isn't listed, connect to it:
+
+```bash
+~/tizen-studio/tools/sdb connect <ip address of the TV>
+```
+
+Changes to your code are applied with HMR. With `--no-hmr`, the app restarts on every change. Changes to `App_Resources` or native libraries rebuild the app.
+
+::: warning Note
+The CLI can only change the app and show its output in debug builds, and only on the computer that made the build.
 :::
 
 ## Running on virtual devices

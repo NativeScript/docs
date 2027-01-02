@@ -17,6 +17,7 @@ Some popular use cases:
 - Apple TV development with [tvOS](/guide/tvos)
 - AndroidTV and Watch development
 - watchOS development
+- Samsung TV development (experimental, see [Developing for Samsung TVs](/guide/tizen/))
 - Learning native platforms through JavaScript understanding
 - Exploring platform API documentation by trying APIs [directly from a web browser](https://preview.nativescript.org/) without requiring a platform development machine setup.
 
@@ -34,6 +35,7 @@ This is all facilitated by the supported platform runtimes:
 - [@nativescript/ios](/guide/extending-classes-and-conforming-to-protocols-ios)
 - [@nativescript/visionos](/guide/visionos)
 - [@nativescript/tvos](/guide/tvos)
+- [@nativescript/tizen](/guide/tizen/) (experimental)
 
 To aid in cross-platform development, common use cases are implemented in [@nativescript/core](/core) utilizing the underlying native APIs provided by each runtime.
 

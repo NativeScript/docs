@@ -291,3 +291,4 @@ See [login()](/api/#login).
 
 - Android: [android.app.AlertDialog.Builder](https://developer.android.com/reference/android/app/AlertDialog.Builder)
 - iOS: [UIAlertController](https://developer.apple.com/documentation/uikit/uialertcontroller)
+- Tizen: a panel of NativeScript views over the page

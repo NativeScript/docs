@@ -348,13 +348,16 @@ See [R.drawable](https://developer.android.com/reference/android/R.drawable.html
 
 - Android: [android.widget.Toolbar](https://developer.android.com/reference/android/widget/Toolbar.html)
 - iOS: [UINavigationBar](https://developer.apple.com/documentation/uikit/uinavigationbar?language=objc)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) at the top of the page
 
 ### ActionItem
 
 - Android: [android.widget.Toolbar](https://developer.android.com/reference/android/widget/Toolbar.html)
 - iOS: [UINavigationItem](https://developer.apple.com/documentation/uikit/uinavigationitem?language=objca)
+- Tizen: a NativeScript button, or [`ImageView`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.ImageView.html) when it only has an icon
 
 ### NavigationButton
 
 - Android: [android.widget.Toolbar](https://developer.android.com/reference/android/widget/Toolbar.html)
 - iOS: [UINavigationItem](https://developer.apple.com/documentation/uikit/uinavigationitem?language=objca)
+- Tizen: a NativeScript button when it has a `tap` listener. Otherwise it isn't shown, as the remote has a Back key

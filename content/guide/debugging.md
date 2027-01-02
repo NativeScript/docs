@@ -41,7 +41,7 @@ console.timeEnd('myLabel')
 To start a Chrome debugging session, run your app in debug mode:
 
 ```bash
-ns debug android|ios
+ns debug android|ios|tizen
 ```
 
 The `ns debug` command builds and deploys the app on a connected device or emulator, in case you have multiple devices available you will need to pick one from a list, or pass in the `--device <id>` from `ns devices`.
@@ -163,3 +163,32 @@ Since NativeScript follows a standard gradle/android application structure, you 
 - [Android Studio: Layout Inspector](https://developer.android.com/studio/debug/layout-inspector)
 - [Android Studio: view Logcat logs](https://developer.android.com/studio/debug/am-logcat)
 - [Androud Studio: Debug your app](https://developer.android.com/studio/debug#startdebug)
+
+## Debugging on Samsung TVs
+
+::: warning Experimental
+The Tizen platform is experimental. See [Developing for Samsung TVs](/guide/tizen/).
+:::
+
+### Chrome DevTools
+
+```bash
+ns debug tizen
+```
+
+The command builds, installs and launches the app, and connects the inspector on the TV to a port on your computer. Then it prints a URL:
+
+```bash
+To start debugging, open the following URL in Chrome:
+devtools://devtools/bundled/inspector.html?ws=127.0.0.1:9229/<id>
+```
+
+Open it in Google Chrome to attach to the debugger session. The port is `9229`, or the next one that is free.
+
+`--start` and `--timeout` work as on the other platforms, `--debug-brk` isn't supported.
+
+Every debug build includes the inspector, release builds don't. It's available with V8 (`@nativescript/tizen`), and not with QuickJS. See [JavaScript engines](/guide/tizen/#javascript-engines).
+
+### Console output
+
+`ns run tizen` and `ns debug tizen` show the output of `console` in your terminal. TVs don't give access to their system log, so release builds have no visible output.

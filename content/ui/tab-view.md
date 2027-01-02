@@ -295,3 +295,4 @@ tabView.iosBottomAccessory = accessory
 
 - Android: [`androidx.viewpager.widget.ViewPager`](https://developer.android.com/reference/androidx/viewpager/widget/ViewPager)
 - iOS: [`UITabBarController`](https://developer.apple.com/documentation/uikit/uitabbarcontroller)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) with a [`TextLabel`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.TextLabel.html) for each tab

@@ -15,6 +15,7 @@ export default [
           { text: 'Windows', link: '/setup/windows' },
           { text: 'macOS', link: '/setup/macos' },
           { text: 'Linux', link: '/setup/linux' },
+          { text: 'Samsung TVs', link: '/setup/tizen' },
         ],
       },
       {
@@ -254,6 +255,19 @@ export default [
     ]
   },
   {
+    text: 'Developing for Samsung TVs',
+    items: [
+      {
+        text: 'Developing for Samsung TVs',
+        link: '/guide/tizen/',
+      },
+      {
+        text: 'Publishing to Samsung TVs',
+        link: '/guide/publishing/samsung-tv',
+      },
+    ]
+  },
+  {
     text: 'Agentic Coding',
     items: [
       {
@@ -282,6 +296,10 @@ export default [
             link: '/guide/native-code/ios',
           },
           {
+            text: 'Adding Tizen Libraries',
+            link: '/guide/native-code/tizen',
+          },
+          {
             text: 'Generating TypeScript types',
             link: '/guide/native-code/generate-typings',
           }
@@ -302,6 +320,10 @@ export default [
           {
             text: 'iOS',
             link: '/guide/extending-classes-and-conforming-to-protocols-ios',
+          },
+          {
+            text: 'Tizen',
+            link: '/guide/extending-classes-tizen',
           },
         ],
       },
@@ -356,6 +378,10 @@ export default [
           {
             text: 'Android Marshalling',
             link: '/guide/android-marshalling',
+          },
+          {
+            text: 'Tizen Marshalling',
+            link: '/guide/tizen-marshalling',
           },
         ],
       },

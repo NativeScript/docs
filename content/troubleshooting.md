@@ -212,3 +212,39 @@ The above can be ignored by adding the following to your `tsconfig.json`:
 <!--  -->
 
 :::
+
+## Samsung TVs
+
+::: warning Experimental
+The Tizen platform is experimental. See [Developing for Samsung TVs](/guide/tizen/).
+:::
+
+### Tizen Studio can't be found
+
+Install [Tizen Studio](/setup/tizen#installing-tizen-studio). If it isn't in its default folder, set the `TIZEN_STUDIO` environment variable.
+
+### The TV isn't listed
+
+- The TV only accepts the computer whose IP address was entered when Developer mode was turned on. Check that it's still your computer's address.
+- After the TV was off, connect again with `sdb connect <ip address of the TV>`, or set `NS_TIZEN_TV`.
+- TVs in standby don't answer.
+
+### The app can't be installed
+
+The TV refuses apps whose certificate doesn't list it, and updates that are signed with another author certificate. Check that the [certificate profile](/setup/tizen#creating-a-certificate) has the TV's DUID. To change the author certificate, remove the app from the TV first. This also deletes its data.
+
+### The TV is too old
+
+The CLI stops when a TV has a Tizen version before 8.0. Such TVs install the app and say that it started, but it never does.
+
+### Permission Denied
+
+The API needs a privilege that isn't in `tizen-manifest.xml`. The error has its name. See [Privileges](/project-structure/app-resources#privileges).
+
+### A C function is not defined
+
+Check that the function's header is in the [`include` folder](/guide/native-code/tizen#using-c-libraries). Tizen's own C API isn't available, use its .NET API instead.
+
+### Dates and numbers are formatted in English
+
+Install `@nativescript/tizen-icu`, see [Languages](/guide/tizen/#languages).

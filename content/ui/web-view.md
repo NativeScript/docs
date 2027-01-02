@@ -184,3 +184,4 @@ See [LoadEventData](/api/interface/LoadEventData).
 
 - Android: [`android.webkit.WebView`](https://developer.android.com/reference/android/webkit/WebView)
 - iOS: [`WKWebView`](https://developer.apple.com/documentation/webkit/wkwebview)
+- Tizen: [`WebView`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.WebView.html)

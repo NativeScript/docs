@@ -191,3 +191,4 @@ Emitted when the label text is changed. -->
 
 - Android: [`android.widget.TextView`](https://developer.android.com/reference/android/widget/TextView.html)
 - iOS: [`UILabel`](https://developer.apple.com/documentation/uikit/uilabel)
+- Tizen: [`TextLabel`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.TextLabel.html)

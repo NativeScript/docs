@@ -121,3 +121,4 @@ Emitted when an item in the SegmentedBar is tapped.
 
 - Android: [`android.widget.TabHost`](https://developer.android.com/reference/android/widget/TabHost.html)
 - iOS: [`UISegmentedControl`](https://developer.apple.com/documentation/uikit/uisegmentedcontrol)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) with a [`TextLabel`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.TextLabel.html) for each item

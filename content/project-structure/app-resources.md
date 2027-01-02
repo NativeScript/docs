@@ -5,7 +5,7 @@ contributors:
   - NathanWalker
 ---
 
-The App_Resources folder contains platform-specific resources of the application (icons, configuration files, native code, etc.). An application that supports both Android and iOS would therefore contain a subfolder for each platform. Apps that target Apple TV also have a `tvOS` subfolder, see [App_Resources for tvOS](/guide/tvos#app-resources-for-tvos).
+The App_Resources folder contains platform-specific resources of the application (icons, configuration files, native code, etc.). An application that supports both Android and iOS would therefore contain a subfolder for each platform. Apps that target Apple TV also have a `tvOS` subfolder, see [App_Resources for tvOS](/guide/tvos#app-resources-for-tvos), and apps that target Samsung TVs have a `Tizen` subfolder, see [Tizen specific resources](#tizen-specific-resources).
 
 This page serves as a quick reference to understand how most settings in App_Resources affect the behavior and the look of a NativeScript app.
 
@@ -211,3 +211,55 @@ For a list of available entitlements refer to [Apple's Entitlements documentatio
 ### Adding ObjectiveC/Swift Code to an application
 
 See [Adding ObjectiveC/Swift Code to an application](/guide/native-code/ios).
+
+## Tizen specific resources
+
+::: warning Experimental
+The Tizen platform is experimental. See [Developing for Samsung TVs](/guide/tizen/).
+:::
+
+```
+App_Resources/
+├─ Tizen/
+│  ├─ tizen-manifest.xml      # version, privileges, features
+│  ├─ shared/res/icon.png     # icon of the app
+│  └─ bin/, lib/, include/    # optional, .NET and C libraries
+└─ ... more
+```
+
+If the project doesn't have an `App_Resources/Tizen` folder, the CLI adds the default one the first time you prepare the app for Tizen.
+
+The files are copied over the app's package, so you can also add other files that the package needs.
+
+### Tizen app version
+
+Set `version` in `tizen-manifest.xml`. Leave `__PACKAGE__` as it is, the CLI replaces it with the app's [`id`](/configuration/nativescript#id) or [`tizen.id`](/configuration/nativescript#tizen-id):
+
+```xml
+<manifest package="__PACKAGE__" version="1.0.0" api-version="6.0" xmlns="http://tizen.org/ns/packages">
+```
+
+### Tizen app display name
+
+The app is named after the project. To use another name, replace `__NAME__` in `tizen-manifest.xml`:
+
+```xml
+<label>My App</label>
+```
+
+### Privileges
+
+List the privileges your app needs in `tizen-manifest.xml`. The default file has the one for the internet. For example, to read the state of the network:
+
+```xml
+<privileges>
+    <privilege>http://tizen.org/privilege/internet</privilege>
+    <privilege>http://tizen.org/privilege/network.get</privilege>
+</privileges>
+```
+
+An API that needs a missing privilege throws `Permission Denied` with its name. Some privileges are only for Samsung's partners. See [Security and API Privileges](https://docs.tizen.org/application/dotnet/tutorials/details/sec-privileges/).
+
+### Adding native libraries to a Tizen application
+
+See [Adding Tizen native code](/guide/native-code/tizen).

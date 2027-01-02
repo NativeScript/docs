@@ -160,3 +160,4 @@ See [ScrollEventData](/api/interface/ScrollEventData).
 
 - Android: [`android.view`](https://developer.android.com/reference/android/view/View.html)
 - iOS: [`UIScrollView`](https://developer.apple.com/documentation/uikit/uiscrollview)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) that clips its content
