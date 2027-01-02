@@ -454,3 +454,4 @@ See also: [enableEdgeToEdge](/core/utils#enableedgetoedge).
 
 - Android: [`org.nativescript.widgets.GridLayout`](https://github.com/NativeScript/NativeScript/blob/master/packages/ui-mobile-base/android/widgets/src/main/java/org/nativescript/widgets/GridLayout.java)
 - iOS: [`UIViewController`](https://developer.apple.com/documentation/uikit/uiviewcontroller)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html)

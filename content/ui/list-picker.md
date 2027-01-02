@@ -99,3 +99,4 @@ Emitted when the currently selected item (index) changes.
 
 - Android: [`android.widget.NumberPicker`](https://developer.android.com/reference/android/widget/NumberPicker.html)
 - iOS: [`UIPickerView`](https://developer.apple.com/documentation/uikit/uipickerview)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) with a [`TextLabel`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.TextLabel.html) for the selected item. The arrow keys change it

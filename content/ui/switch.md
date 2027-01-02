@@ -107,3 +107,4 @@ See [PropertyChangeData](/api/interface/PropertyChangeData).
 
 - Android: [`android.widget.Switch`](https://developer.android.com/reference/android/widget/Switch.html)
 - iOS: [`UISwitch`](https://developer.apple.com/documentation/uikit/uiswitch)
+- Tizen: two [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html)s

@@ -360,3 +360,16 @@ There are certain limitations to keep in mind when working with workers:
 - **No object transferring**. If you are a web developer you may be familiar with the ArrayBuffer and MessagePort transferring support in browsers. Currently, in NativeScript there is no such concept as object transferring.
 - **Debugging workers is not currently possible.**
 - **No nested workers support**. We want to hear from the community if this is something we need to support.
+
+## Tizen
+
+::: warning Experimental
+The Tizen platform is experimental. See [Developing for Samsung TVs](/guide/tizen/).
+:::
+
+On Samsung TVs, JavaScript runs on the app's main thread, together with the UI. Each worker has its own thread.
+
+- Messages are copied with the structured clone algorithm, so `Map`, `Set`, `Date`, `ArrayBuffer` and typed arrays can be sent. .NET objects can't.
+- Workers can use C functions, but not .NET: `System` and `Tizen` don't exist there. For work in the background, you can also await the .NET methods that return a `Task`.
+- To update the UI, send the result to the main thread with `postMessage()`.
+- When .NET or C code calls a JavaScript callback from another thread, the call runs on the thread that created the callback, and the caller waits for it. Don't block that thread while it waits for the caller.

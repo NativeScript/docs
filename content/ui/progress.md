@@ -96,3 +96,4 @@ For additional inherited properties, refer to the [API Reference](/api/class/Pro
 
 - Android: [`android.widget.ProgressBar` (indeterminate = false)](https://developer.android.com/reference/android/widget/ProgressBar.html)
 - iOS: [`UIProgressView`](https://developer.apple.com/documentation/uikit/uiprogressview)
+- Tizen: two [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html)s

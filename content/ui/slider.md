@@ -103,3 +103,4 @@ See [PropertyChangeData](/api/interface/PropertyChangeData).
 
 - Android: [`android.widget.SeekBar`](https://developer.android.com/reference/android/widget/SeekBar.html)
 - iOS: [`UISlider`](https://developer.apple.com/documentation/uikit/uislider)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html)s

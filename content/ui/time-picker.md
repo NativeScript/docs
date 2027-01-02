@@ -147,3 +147,4 @@ Emitted when the selected time changes.
 
 - Android: [`android.widget.TimePicker`](https://developer.android.com/reference/android/widget/TimePicker)
 - iOS: [`UIDatePicker`](https://developer.apple.com/documentation/uikit/uidatepicker)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) with a [`TextLabel`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.TextLabel.html) for the hour and the minute

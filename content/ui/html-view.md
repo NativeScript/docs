@@ -88,3 +88,4 @@ For additional inherited properties, refer to the [API Reference](/api/class/Htm
 
 - Android: [`android.widget.TextView`](https://developer.android.com/reference/android/widget/TextView.html)
 - iOS: [`UITextView`](https://developer.apple.com/documentation/uikit/uitextview)
+- Tizen: [`TextLabel`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.TextLabel.html) (basic HTML only)

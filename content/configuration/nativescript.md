@@ -117,7 +117,7 @@ declare module 'nativescript' {
 id: string = 'com.mycompany.myapp'
 ```
 
-Controls the Application ID of your app, this setting can be overridden per platform via [ios.id](#ios-id) and [android.id](#android-id).
+Controls the Application ID of your app, this setting can be overridden per platform via [ios.id](#ios-id), [android.id](#android-id) and [tizen.id](#tizen-id).
 
 ### main
 
@@ -304,6 +304,14 @@ ios: Object = {}
 ```
 
 See [iOS Configuration Reference](#ios-configuration-reference)
+
+### tizen
+
+```ts
+tizen: Object = {}
+```
+
+See [Tizen Configuration Reference](#tizen-configuration-reference)
 
 ### hooks
 
@@ -870,6 +878,30 @@ ios: {
   ],
 }
 ```
+
+## Tizen Configuration Reference
+
+::: warning Experimental
+The Tizen platform is experimental. See [Developing for Samsung TVs](/guide/tizen/).
+:::
+
+### <span>tizen.id</span>
+
+```ts
+tizen.id: string = 'com.mycompany.myapp'
+```
+
+Controls the package id of the app on Samsung TVs, this setting overrides the value set in [id](#id). It can have letters, digits, underscores and dashes, in parts separated by dots.
+
+### tizen.certificateProfile
+
+```ts
+tizen.certificateProfile: string
+```
+
+The certificate profile of Tizen Studio that signs the app. By default, it's the one that is active in the Certificate Manager. See [Creating a certificate](/setup/tizen#creating-a-certificate).
+
+Other settings, such as the version, the icon and the privileges, are in [App_Resources](/project-structure/app-resources#tizen-specific-resources).
 
 ## Hooks Configuration Reference
 

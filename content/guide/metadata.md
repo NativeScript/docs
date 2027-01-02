@@ -133,3 +133,16 @@ if (android.os.Build.VERSION.SDK_INT >= 21) {
 ## iOS Metadata
 
 This is our own custom data format for listing the iOS APIs we are aware of and can handle. It stores the minimal required information and provides a small size and highly efficient read access. iOS supports type introspection to some extent but along with the C APIs embedded all the way in the native APIs we had to store a lot of extra information. The Metadata is pre-generated at compile time from the SDK header files and embedded in the app package (ipa).
+
+## Tizen Metadata
+
+::: warning Experimental
+The Tizen platform is experimental. See [Developing for Samsung TVs](/guide/tizen/).
+:::
+
+On Samsung TVs, metadata describes the C APIs: functions, structs, unions, enums and constants, and the library that each of them is in. As on iOS, it's generated from header files.
+
+- The metadata of the C library and GLib ships with the runtime.
+- The metadata of the app's and plugins' [C libraries](/guide/native-code/tizen#using-c-libraries) is generated when the app is built.
+
+.NET APIs don't need metadata, the runtime reads them from the .NET classes themselves.

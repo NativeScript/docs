@@ -12,11 +12,11 @@ contributors:
 
 Select the guide relevant to your development machine and follow the steps carefully to get a clean working environment ready.
 
-| Operating System | Android                                          | iOS                                                                     |
-| ---------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| Windows          | :white_check_mark: [Setup Guide](/setup/windows) | :x: Unsupported                                                         |
-| macOS            | :white_check_mark: [Setup Guide](/setup/macos)   | :white_check_mark: [Setup Guide](/setup/macos#setting-up-macos-for-ios) |
-| Linux            | :white_check_mark: [Setup Guide](/setup/linux)   | :x: Unsupported                                                         |
+| Operating System | Android                                          | iOS                                                                     | Samsung TVs                                               |
+| ---------------- | ------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| Windows          | :white_check_mark: [Setup Guide](/setup/windows) | :x: Unsupported                                                         | :construction: [Setup Guide](/setup/tizen) (experimental) |
+| macOS            | :white_check_mark: [Setup Guide](/setup/macos)   | :white_check_mark: [Setup Guide](/setup/macos#setting-up-macos-for-ios) | :construction: [Setup Guide](/setup/tizen) (experimental) |
+| Linux            | :white_check_mark: [Setup Guide](/setup/linux)   | :x: Unsupported                                                         | :construction: [Setup Guide](/setup/tizen) (experimental) |
 
 :::tip Developing for Apple TV
 

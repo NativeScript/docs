@@ -384,3 +384,4 @@ See `SearchEventData` in the API reference for the shape of the event.
 
 - Android: [`android.widget.ListView`](https://developer.android.com/reference/android/widget/ListView.html)
 - iOS: [`UITableView`](https://developer.apple.com/documentation/uikit/uitableview)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html) with a view for each row in view

@@ -220,3 +220,4 @@ Emitted whenever the inspector column changes visibility. Payload contains a `da
 ## Native component
 
 - iOS: [`UISplitViewController`](https://developer.apple.com/documentation/uikit/uisplitviewcontroller)
+- Tizen: [`View`](https://docs.tizen.org/application/dotnet/api/TizenFX/latest/api/Tizen.NUI.BaseComponents.View.html)
