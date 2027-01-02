@@ -86,6 +86,10 @@ claude mcp add --transport http nativescript https://docs.nativescript.org/mcp
 url = "https://docs.nativescript.org/mcp"
 ```
 
+### Automatio
+
+In [Automatio](https://automatio.ai), open **Integrations > MCP**, click **Add by URL**, enter `https://docs.nativescript.org/mcp`, choose **No sign-in** and click **Save and continue**.
+
 ### Other clients
 
 Any MCP client supporting the Streamable HTTP transport can connect to the URL directly. For clients that only support stdio servers, bridge with [mcp-remote](https://www.npmjs.com/package/mcp-remote):
