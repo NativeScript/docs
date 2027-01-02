@@ -99,3 +99,4 @@ Emitted when the currently selected item (index) changes.
 
 - Android: [`android.widget.NumberPicker`](https://developer.android.com/reference/android/widget/NumberPicker.html)
 - iOS: [`UIPickerView`](https://developer.apple.com/documentation/uikit/uipickerview)
+- HarmonyOS: [`TextPicker`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-textpicker)

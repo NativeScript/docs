@@ -348,13 +348,16 @@ See [R.drawable](https://developer.android.com/reference/android/R.drawable.html
 
 - Android: [android.widget.Toolbar](https://developer.android.com/reference/android/widget/Toolbar.html)
 - iOS: [UINavigationBar](https://developer.apple.com/documentation/uikit/uinavigationbar?language=objc)
+- HarmonyOS: [Stack](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-container-stack) at the top of the page
 
 ### ActionItem
 
 - Android: [android.widget.Toolbar](https://developer.android.com/reference/android/widget/Toolbar.html)
 - iOS: [UINavigationItem](https://developer.apple.com/documentation/uikit/uinavigationitem?language=objca)
+- HarmonyOS: [Text](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-text), or [Image](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-image) when it has an icon
 
 ### NavigationButton
 
 - Android: [android.widget.Toolbar](https://developer.android.com/reference/android/widget/Toolbar.html)
 - iOS: [UINavigationItem](https://developer.apple.com/documentation/uikit/uinavigationitem?language=objca)
+- HarmonyOS: [Text](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-text), or [Image](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-image) when it has an icon

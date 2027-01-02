@@ -107,3 +107,4 @@ See [PropertyChangeData](/api/interface/PropertyChangeData).
 
 - Android: [`android.widget.Switch`](https://developer.android.com/reference/android/widget/Switch.html)
 - iOS: [`UISwitch`](https://developer.apple.com/documentation/uikit/uiswitch)
+- HarmonyOS: [`Toggle`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-toggle)

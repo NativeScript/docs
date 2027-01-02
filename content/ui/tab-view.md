@@ -295,3 +295,4 @@ tabView.iosBottomAccessory = accessory
 
 - Android: [`androidx.viewpager.widget.ViewPager`](https://developer.android.com/reference/androidx/viewpager/widget/ViewPager)
 - iOS: [`UITabBarController`](https://developer.apple.com/documentation/uikit/uitabbarcontroller)
+- HarmonyOS: [`Stack`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-container-stack) with a [`Row`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-container-row) of tabs at the bottom

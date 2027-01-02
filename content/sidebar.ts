@@ -15,6 +15,7 @@ export default [
           { text: 'Windows', link: '/setup/windows' },
           { text: 'macOS', link: '/setup/macos' },
           { text: 'Linux', link: '/setup/linux' },
+          { text: 'HarmonyOS', link: '/setup/harmonyos' },
         ],
       },
       {
@@ -254,6 +255,19 @@ export default [
     ]
   },
   {
+    text: 'Developing for HarmonyOS',
+    items: [
+      {
+        text: 'Developing for HarmonyOS',
+        link: '/guide/harmonyos/',
+      },
+      {
+        text: 'Publishing to AppGallery',
+        link: '/guide/publishing/huawei-appgallery',
+      },
+    ]
+  },
+  {
     text: 'Agentic Coding',
     items: [
       {
@@ -282,6 +296,10 @@ export default [
             link: '/guide/native-code/ios',
           },
           {
+            text: 'Adding HarmonyOS Code',
+            link: '/guide/native-code/harmonyos',
+          },
+          {
             text: 'Generating TypeScript types',
             link: '/guide/native-code/generate-typings',
           }
@@ -302,6 +320,10 @@ export default [
           {
             text: 'iOS',
             link: '/guide/extending-classes-and-conforming-to-protocols-ios',
+          },
+          {
+            text: 'HarmonyOS',
+            link: '/guide/extending-classes-harmonyos',
           },
         ],
       },
@@ -356,6 +378,10 @@ export default [
           {
             text: 'Android Marshalling',
             link: '/guide/android-marshalling',
+          },
+          {
+            text: 'HarmonyOS Marshalling',
+            link: '/guide/harmonyos-marshalling',
           },
         ],
       },

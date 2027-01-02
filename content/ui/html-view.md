@@ -88,3 +88,4 @@ For additional inherited properties, refer to the [API Reference](/api/class/Htm
 
 - Android: [`android.widget.TextView`](https://developer.android.com/reference/android/widget/TextView.html)
 - iOS: [`UITextView`](https://developer.apple.com/documentation/uikit/uitextview)
+- HarmonyOS: [`Text`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-text) (basic HTML only)

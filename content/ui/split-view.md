@@ -220,3 +220,4 @@ Emitted whenever the inspector column changes visibility. Payload contains a `da
 ## Native component
 
 - iOS: [`UISplitViewController`](https://developer.apple.com/documentation/uikit/uisplitviewcontroller)
+- HarmonyOS: [`Stack`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-container-stack), laid out by NativeScript

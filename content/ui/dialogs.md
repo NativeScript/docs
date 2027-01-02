@@ -291,3 +291,4 @@ See [login()](/api/#login).
 
 - Android: [android.app.AlertDialog.Builder](https://developer.android.com/reference/android/app/AlertDialog.Builder)
 - iOS: [UIAlertController](https://developer.apple.com/documentation/uikit/uialertcontroller)
+- HarmonyOS: [AlertDialog](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-methods-alert-dialog-box), or a dialog with [TextInput](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-textinput) fields for `prompt` and `login`

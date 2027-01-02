@@ -15,6 +15,7 @@ To run a project, use the `ns run` command. There's also a `ns debug` command co
 ns run android
 ns run ios
 ns run tvos
+ns run harmonyos # experimental
 ```
 
 Running on Apple TV requires the tvOS runtime in your project, see [Developing with tvOS](/guide/tvos).
@@ -123,6 +124,39 @@ The app should install and launch on the iOS device.
 ::: warning Note
 Xcode network devices sometimes get disconnected or have an unreliable connection. We recommend using a wired connection to avoid these occasional issues.
 :::
+
+## Running on HarmonyOS
+
+::: warning Experimental
+The HarmonyOS platform is experimental. See [Developing for HarmonyOS](/guide/harmonyos/).
+:::
+
+[Set up your environment](/setup/harmonyos), [add HarmonyOS to the project](/guide/harmonyos/#adding-harmonyos-to-a-project) and run:
+
+```bash
+ns run harmonyos
+```
+
+The app runs on all connected devices and emulators. If there are none, the CLI starts the newest emulator you created in DevEco Studio. To pick one, pass its id or name:
+
+```bash
+ns devices harmonyos --available-devices
+ns run harmonyos --device <id>
+```
+
+If your device isn't listed, check that `USB debugging` is enabled, and that `hdc` finds it:
+
+```bash
+hdc list targets
+```
+
+::: warning Note
+Devices only install signed apps, see [Signing the app](/guide/harmonyos/#signing-the-app). OpenHarmony emulators also install unsigned apps.
+:::
+
+Changes to your code are applied with HMR. With `--no-hmr`, the app restarts on every change. Changes to native code or `App_Resources` rebuild the app.
+
+The app is built for the processor of the device it runs on. `ns build harmonyos` builds for `arm64`, pass `--arch x64` for an x64 emulator.
 
 ## Running on virtual devices
 

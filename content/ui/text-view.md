@@ -264,3 +264,4 @@ Emitted when the TextView loses focus.
 
 - Android: [`android.widget.EditText`](https://developer.android.com/reference/android/widget/EditText.html)
 - iOS: [`UITextView`](https://developer.apple.com/documentation/uikit/uitextview)
+- HarmonyOS: [`TextArea`](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-textarea)
